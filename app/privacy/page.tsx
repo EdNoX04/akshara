@@ -20,7 +20,8 @@ export default function Privacy() {
               We do not want your data. There are no accounts, no sign-in, no
               tracking pixels and no advertising on this site. Two small
               preferences are stored in your own browser and never leave your
-              device.
+              device. The Akshara app has{" "}
+              <a className="inline" href="#app">its own section below</a>.
             </p>
           </header>
 
@@ -86,6 +87,51 @@ export default function Privacy() {
               collects data — a newsletter, a saved reading position, a comment —
               it will be opt-in and it will be named here first.
             </p>
+
+            <h2 id="app">The Akshara app</h2>
+            <p>
+              The app has no accounts, no ads and no tracking. It does not send
+              anything about you to us or to anyone else.
+            </p>
+            <ul>
+              <li>
+                <strong>What stays on your phone.</strong> The verses you have
+                read and the days you read them, your place in each text, and
+                your settings: language, theme, text size and daily verse. If
+                you use the birth star page, your birth details are used once,
+                on the phone, to work out your star, and are then forgotten. The
+                app keeps only the star and the deity you choose.
+              </li>
+              <li>
+                <strong>Backups.</strong> If your phone backs up to iCloud or a
+                computer, that backup can include what the app keeps, the same
+                as for any app. We cannot see it.
+              </li>
+              <li>
+                <strong>Deleting it.</strong> Deleting the app deletes everything
+                it keeps on your phone.
+              </li>
+              <li>
+                <strong>The texts.</strong> They come with the app, so reading
+                does not use the internet. Links to this website open in your
+                browser, where the rest of this page applies.
+              </li>
+              <li>
+                <strong>What Apple tells us.</strong> If you have chosen to share
+                analytics with app developers in your iPhone&apos;s settings,
+                Apple gives us totals such as crashes and downloads. They do not
+                identify you.
+              </li>
+              <li>
+                <strong>Children.</strong> The app collects nothing from anyone,
+                including children.
+              </li>
+              <li>
+                <strong>Changes.</strong> If a later version adds something that
+                uses your data, such as accounts, this page will say so before
+                that version is released.
+              </li>
+            </ul>
 
             <h2>Questions</h2>
             <p>
