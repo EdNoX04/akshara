@@ -1,0 +1,23 @@
+{
+  "name": "fonts",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource/arima": "^6.0.0",
+    "@fontsource/eczar": "^6.0.0",
+    "@fontsource/noto-serif-devanagari": "^6.0.0",
+    "@fontsource/noto-serif-tamil": "^6.0.0",
+    "@fontsource/rozha-one": "^6.0.0",
+    "@fontsource/tiro-devanagari-hindi": "^6.0.0",
+    "@fontsource/tiro-devanagari-sanskrit": "^6.0.0",
+    "@fontsource/tiro-tamil": "^6.0.0",
+    "@fontsource/yatra-one": "^6.0.0"
+  }
+}

@@ -22,60 +22,118 @@ A story can be historically late, symbolically profound, and devotionally alive 
 
 ---
 
-## What's live
+## What the site is now
 
-| Course | Stages | Words | Status |
-|---|---|---|---|
-| The Shiva Journey | 32 | ~51k | Live |
-| The Gita, Chapter by Chapter | 23 | ~31k | Live |
-| The Ramayana | — | — | In writing |
+An introduction to the Akshara app (App Store, January 2027).
+
+**The first page** follows a line of the Śvetāśvatara Upaniṣad (4.5), "red, white
+and black", through three worlds, drawn live in 3D as you scroll:
+
+- **Red, Brahmā.** A wall washed with red ochre, with a rice-paste drawing on it.
+  The word अक्षर stands on the wall in gold leaf, and the visitor carries the lamp. A lotus opens while Gītā 2.47 is given, then said
+  plainly, then explained. The app rises out of it.
+- **White, Viṣṇu.** The ocean of milk. A wheel you can turn carries twelve of the
+  books; then the list of texts; then a verse for how you feel.
+- **Black, Śiva.** The triśūla by moonlight. Its drum, struck by you or by the
+  scroll, lets out the fourteen Māheśvara sūtras. Then dawn, and red again.
+
+**`/texts`** is how a book gets from the list to the phone: five questions on five
+palm leaves of a 3D book, all 307 books as spines on a wall, what the old editions
+taught us, and the source of every text with how far it has been compared.
+
+**`/story`** is one line, drawn down the page as you scroll. It is a voice, then a
+leaf, a printed page, a phone, and the thread through the dates so far.
+
+**`/legal`** says the privacy policy, terms and licences in a few plain sentences in
+three languages. `/privacy`, `/terms` and `/licences` hold the full texts, in
+English. The App Store listing points to `/privacy#app`, so that section has to stay.
+
+The earlier courses, map, stories and Śruta pages were taken down in December
+2026; their old URLs redirect (see `next.config.mjs`). The course writing is still
+in `content/` and in git history.
 
 ---
 
 ## Stack
 
-- **Next.js 16** (App Router) + React 19 + TypeScript
-- Zero UI dependencies — hand-written CSS with custom properties, light and dark themes
-- Content is plain JSON in `content/courses/*.json`, rendered by a block engine
-- Statically generated: every course page is prerendered HTML, so it is fast and indexable
-- All visuals are inline SVG components — no images, no chart library
+- **Next.js 16** (App Router) + React 19 + TypeScript, fully static
+- **three.js** for the live scene, loaded after the words are on the page
+- **Blender** for the models
+- Hand-written CSS: `app/globals.css` for the first page, `app/pages.css` for the menu, footer and inner pages
+- Fonts through `next/font`: Tiro Devanagari, Tiro Tamil and Anek
 
 ```
-app/
-  layout.tsx              root shell, fonts, theme boot script
-  page.tsx                home
-  globals.css             the whole design system
-  courses/[slug]/page.tsx the reader (SSG per course)
+app/                            layout, the pages, 404, share image
 components/
-  TopBar.tsx              brand, nav, text-size + theme controls, scroll progress
-  CourseNav.tsx           sticky contents, scrollspy, J/K keyboard nav
-  Blocks.tsx              the block renderer
-  Verse.tsx               Sanskrit verse card with copy-to-clipboard
-  Visuals.tsx             inline SVG: mandala, three-lens prism, canon tree,
-                          yuga wheel, Nataraja schematic
-lib/content.ts            loading, typing, word counts, reading time
-content/
-  SCHEMA.md               the content contract — read this before writing a course
-  courses/*.json          the courses
+  Header, Footer, SkipLink      the footer also holds the text-size control
+  LangProvider.tsx              English / हिन्दी / தமிழ், remembered; follows the browser at first
+  Notify.tsx                    launch-day sign-up (a ready-written email until an endpoint is set)
+  journey/Journey.tsx           every section of the page
+  journey/sutras.ts             the fourteen Māheśvara sūtras
+  journey/engine/index.ts       the director: scroll to story time, camera, the three worlds
+  journey/engine/*.ts           one file per thing: word, lotus, wheel, trident, garland, light, backdrop
+  texts/                        the texts page; pothi.ts is the 3D leaf book, leaf.ts draws a leaf
+  story/                        the story page; thread.ts lays out the line that is drawn
+  legal/                        the legal hub, its tabs and the short versions
+  Alpana.tsx                    the rice-paste drawing in the footer
+lib/copy.ts                     every word on the first page, in all three languages
+lib/pages.ts                    every word on the inner pages, in all three languages
+lib/shelf.json                  the 307 books: names, state, how far compared (made by art/catalogue)
+public/data/texts-*.json        their longer notes, one file a language (made by art/catalogue)
+lib/site.ts                     launch date, contact, waitlist endpoint
+art/blender/live.py             builds, bakes and exports the models
+art/blender/word.py             the word in gold leaf, traced once for each lamp
+public/word/*.webp              those pictures, in two sizes; the page mixes them
+art/blender/akm.py              the compact model format
+public/models/*.akm             the models
+public/app/                     the app's screens, shown on the phone
 ```
+
+### How the scroll drives the scene
+
+The page has 16 beats, `data-beat` sections numbered 0 to 15. The scroll position
+becomes a story time `T`: 7 is the wheel, 7.5 is halfway to the list. Everything
+in the scene is a function of `T`, so it plays backwards as well as forwards.
+
+- `data-hold`: the section is pinned and holds `T` while it is
+- `data-lead`: the beat is reached at the section's start; the rest is the road to the next
+- `data-fade`: the text fades with distance from its beat, or over the four times given
+
+On a phone the object sits above the words, and the scene sinks into the page's
+colour where the words begin, however long they are in that language.
+
+## Updating the list of books
+
+The list, counts and source notes come from the app's own library files, so the site
+never says more than the app does. After texts are added to the app:
+
+```bash
+bash art/catalogue/export.sh && python3 -I art/catalogue/split.py
+```
+
+The counts on `/texts` and in the footer follow. The numbers inside sentences on the
+first page (`lib/copy.ts`) and the facts in `lib/pages.ts` are written by hand: check them.
+
+## Rebuilding the models
+
+Blender 5.x on a Mac with Apple silicon. About twenty seconds for the trident.
+
+```bash
+blender -b --python-exit-code 1 -P art/blender/live.py -- --only trisula --ao 48 --out public/models --preview art/out/live
+```
+
+Leave out `--only` to build all of them. The trident follows real ones: above all
+[Cleveland Museum of Art 1969.117](https://www.clevelandart.org/art/1969.117) (CC0).
 
 ## Built to be read by everyone
 
-- Text size control with four steps, up to 132% — persisted per reader
-- Light and dark themes, both with checked contrast — persisted per reader
-- Applied before first paint, so there is no flash
-- Full keyboard navigation, skip link, semantic landmarks, `prefers-reduced-motion` respected
-- Tables scroll horizontally on small screens rather than breaking the layout
-
-## Adding a course
-
-1. Read `content/SCHEMA.md`.
-2. Drop `content/courses/<slug>.json` in place.
-3. Add a blurb to `COURSE_META` in `lib/content.ts`.
-
-That's it — routing, the contents sidebar, reading times, word counts and the home-page card all derive from the file.
-
----
+- Every string in English, Hindi and Tamil; one script per language, as in the app
+- The words are ordinary HTML, there before the scene loads. Without WebGL, or
+  with `?flat` in the address, the same page works with no 3D
+- No faked bold or italic in Devanagari or Tamil (`font-synthesis`)
+- Full keyboard navigation, skip link, semantic landmarks
+- `prefers-reduced-motion`: objects stand still and nothing sways or drifts
+- On a slower device the scene gives up sharpness before smoothness
 
 ## Run it
 

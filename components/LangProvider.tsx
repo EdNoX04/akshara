@@ -1,28 +1,28 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { DICT, LOCALES, LOCALE_LABEL, LOCALE_SHORT, type Locale } from "@/lib/i18n";
+import { COPY, LOCALES, LOCALE_LABEL, LOCALE_SHORT, type Locale } from "@/lib/copy";
 
 type Ctx = { locale: Locale; setLocale: (l: Locale) => void };
 const LangCtx = createContext<Ctx>({ locale: "en", setLocale: () => {} });
 
 export function LangProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>("en");
+  const [locale, setState] = useState<Locale>("en");
 
+  // The boot script in the layout has already worked out the language (a saved
+  // choice first, else the browser's) and written it on <html>.
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem("ak-lang") as Locale | null;
-      if (saved && LOCALES.includes(saved)) {
-        setLocaleState(saved);
-        document.documentElement.lang = saved;
-      }
-    } catch {}
+    const l = document.documentElement.lang as Locale;
+    if (l !== "en" && LOCALES.includes(l)) setState(l);
+    document.documentElement.classList.add("lang-ready");
   }, []);
 
   const setLocale = useCallback((l: Locale) => {
-    setLocaleState(l);
+    setState(l);
     document.documentElement.lang = l;
-    try { localStorage.setItem("ak-lang", l); } catch {}
+    try {
+      localStorage.setItem("ak-lang", l);
+    } catch {}
   }, []);
 
   return <LangCtx.Provider value={{ locale, setLocale }}>{children}</LangCtx.Provider>;
@@ -32,41 +32,21 @@ export function useLocale() {
   return useContext(LangCtx);
 }
 
-/** Translated strings for the current locale. */
+/** The words for the current language. */
 export function useT() {
-  return DICT[useContext(LangCtx).locale];
+  return COPY[useContext(LangCtx).locale];
 }
 
 export function LangSwitch() {
   const { locale, setLocale } = useLocale();
   const t = useT();
   return (
-    <div className="ctrl lang" role="group" aria-label={t.ctrl.lang}>
-      <span className="lbl" aria-hidden>{t.ctrl.lang}</span>
+    <div className="langs" role="group" aria-label={t.lang}>
       {LOCALES.map((l) => (
-        <button
-          key={l}
-          lang={l}
-          onClick={() => setLocale(l)}
-          aria-pressed={locale === l}
-          title={LOCALE_LABEL[l]}
-          aria-label={LOCALE_LABEL[l]}
-        >
+        <button key={l} type="button" lang={l} onClick={() => setLocale(l)} aria-pressed={locale === l} aria-label={LOCALE_LABEL[l]} title={LOCALE_LABEL[l]}>
           {LOCALE_SHORT[l]}
         </button>
       ))}
     </div>
-  );
-}
-
-/** Shown where long-form content has not been translated yet. */
-export function PartialNotice() {
-  const { locale } = useLocale();
-  const t = useT();
-  if (locale === "en" || !t.partial) return null;
-  return (
-    <p className="partial-notice" lang={locale}>
-      <span aria-hidden>◆</span> {t.partial}
-    </p>
   );
 }

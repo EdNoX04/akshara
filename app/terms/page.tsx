@@ -1,28 +1,21 @@
 import type { Metadata } from "next";
 import { SITE } from "@/lib/site";
-import SiteFooter from "@/components/SiteFooter";
+import LegalShell from "@/components/legal/LegalShell";
 
 export const metadata: Metadata = {
-  title: "Terms & sources",
+  title: "Terms",
   description:
-    "How Akshara may be used, who owns what, and where the source texts come from.",
+    "How this site and what is on it may be used, who owns what, and what happens when we are wrong.",
 };
 
 export default function Terms() {
   return (
-    <>
-      <main className="doc-page" id="main">
-        <div className="container">
-          <header className="page-head">
-            <span className="eyebrow">Plain language</span>
-            <h1>Terms &amp; sources</h1>
+    <LegalShell which="terms" updated={SITE.lastUpdated}>
+            <h1>Terms</h1>
             <p className="lead">
               Read anything here. Quote it with attribution. Tell us when we are
               wrong. That is most of it — the rest is below.
             </p>
-          </header>
-
-          <section className="prose">
             <h2>Who owns what</h2>
             <p>
               The source texts — the Vedas, the Upanishads, the epics, the Puranas
@@ -32,7 +25,7 @@ export default function Terms() {
             <p>
               What is ours is the work built on top: the explanatory writing, the
               arrangement, the translations we have made ourselves, the design and
-              the code. That material is &copy; {new Date().getFullYear()}{" "}
+              the code. That material is &copy; {SITE.copyrightYear}{" "}
               {SITE.name}. You may quote it freely for study, teaching, review or
               discussion with attribution and a link. You may not republish it
               wholesale or use it to train a commercial model without asking.
@@ -43,18 +36,19 @@ export default function Terms() {
               It is not a religious authority and it does not speak for any
               tradition, sampradaya, lineage or institution. It is not a
               substitute for a teacher. Nothing here is legal, medical or
-              financial advice — including the material on Ayurveda and
-              Arthashastra, which is described as historical scholarship, not as
-              guidance to act on.
+              financial advice.
             </p>
 
             <h2>Accuracy, and what happens when we are wrong</h2>
             <p>
-              Every claim is cited so that you can check it. We will get things
-              wrong anyway. When that happens and it is shown to us, we correct
-              the page and say what changed — corrections are logged publicly
-              rather than quietly edited away. See{" "}
-              <a className="inline" href="/corrections">Report an error</a>.
+              Every verse carries its number and every text says where it comes
+              from, so that you can check us. The{" "}
+              <a href="/texts">page about the texts</a> shows how far each one has
+              been compared with a printed book. The translations and notes were written with
+              the help of AI, and no scholar has reviewed them yet. We will get
+              things wrong. When you show us, we correct it. To report an error,
+              write to{" "}
+              <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
             </p>
             <p>
               Where scholars genuinely disagree, we say so and name the positions
@@ -62,12 +56,20 @@ export default function Terms() {
               say that plainly. Neither of those is an attack on anyone&apos;s faith.
             </p>
 
-            <h2>Quotation of sources</h2>
+            <h2>If something here is yours</h2>
             <p>
               Sanskrit passages are quoted with text, chapter and verse. Where we
               use an existing published translation rather than our own, it is
               attributed at the point of use. If you believe something here
               infringes a right you hold, write to us and we will act quickly.
+            </p>
+
+            <h2>Other people&apos;s work</h2>
+            <p>
+              Texts, typefaces, software and pictures that came from others are
+              listed with their licences on the{" "}
+              <a href="/licences">licences page</a>. Those licences stand, and
+              nothing on this page takes away what they give you.
             </p>
 
             <h2>No warranty</h2>
@@ -78,14 +80,8 @@ export default function Terms() {
 
             <h2>Contact</h2>
             <p>
-              <a className="inline" href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>
+              <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>
             </p>
-
-            <p className="updated">Last updated {new Date().getFullYear()}.</p>
-          </section>
-        </div>
-      </main>
-      <SiteFooter />
-    </>
+    </LegalShell>
   );
 }

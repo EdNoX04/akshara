@@ -1,15 +1,19 @@
 /** @type {import('next').NextConfig} */
 
 /**
- * The site is fully static and loads nothing but its own assets and Google
- * Fonts, so the policy can be tight. 'unsafe-inline' is required for styles
- * (inline style props drive the 3D scene) and for the pre-paint theme script.
+ * The site is fully static and loads nothing but its own assets (fonts are
+ * self-hosted by next/font at build time), so the policy can be tight.
+ * 'unsafe-inline' is required for Next's inline styles and the pre-paint
+ * language script.
+ *
+ * When SITE.waitlistEndpoint is set to another origin (Formspree, Buttondown),
+ * add that origin to connect-src, or the sign-up request will be blocked.
  */
 const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com data:",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self' data:",
   "img-src 'self' data:",
   "connect-src 'self'",
   "form-action 'self'",
@@ -34,6 +38,15 @@ const nextConfig = {
   poweredByHeader: false,
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
+  },
+  /* Old links land somewhere useful rather than on a 404; temporary, since the
+     courses may come back. */
+  async redirects() {
+    return [{ source: "/map", destination: "/texts", permanent: false }, ...["/stories", "/sruta", "/corrections", "/courses", "/courses/:path*"].map((source) => ({
+      source,
+      destination: "/",
+      permanent: false,
+    }))];
   },
 };
 

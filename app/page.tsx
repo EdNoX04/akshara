@@ -1,11 +1,11 @@
-import LandingClient from "@/components/LandingClient";
-import SiteFooter from "@/components/SiteFooter";
+import Journey from "@/components/journey/Journey";
+import Footer from "@/components/Footer";
 
 export default function Home() {
   return (
     <>
-      <LandingClient />
-      <SiteFooter />
+      <Journey />
+      <Footer />
     </>
   );
 }

@@ -15,7 +15,7 @@ export const SITE = {
   launch: "January 2027",
   /** Bump by hand when the text actually changes — never new Date(). */
   copyrightYear: 2026,
-  lastUpdated: "22 August 2026",
+  lastUpdated: "27 December 2026",
   /**
    * Waitlist endpoint. Leave empty and the form falls back to a mailto link
    * rather than pretending to work.

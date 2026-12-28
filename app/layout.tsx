@@ -1,71 +1,60 @@
 import type { Metadata, Viewport } from "next";
+import { Anek_Devanagari, Anek_Latin, Anek_Tamil, Tiro_Devanagari_Hindi, Tiro_Devanagari_Sanskrit, Tiro_Tamil } from "next/font/google";
 import "./globals.css";
-import TopBar from "@/components/TopBar";
+import "./pages.css";
+import Header from "@/components/Header";
+import SkipLink from "@/components/SkipLink";
 import { LangProvider } from "@/components/LangProvider";
 import { SITE_URL } from "@/lib/site";
 
+/* Downloaded at build time and served from this site, so no reader's request
+   goes to Google. Tiro sets the texts (it was drawn for Indian classics, and
+   its Latin has every letter the transliteration needs); Anek sets the rest. */
+const sa = Tiro_Devanagari_Sanskrit({ subsets: ["latin", "latin-ext", "devanagari"], style: ["normal", "italic"], weight: "400", variable: "--font-sa", display: "swap" });
+const hi = Tiro_Devanagari_Hindi({ subsets: ["devanagari"], weight: "400", variable: "--font-hi", display: "swap", preload: false });
+const ta = Tiro_Tamil({ subsets: ["tamil"], weight: "400", variable: "--font-ta", display: "swap", preload: false });
+const ui = Anek_Latin({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600"], variable: "--font-ui", display: "swap" });
+const uiHi = Anek_Devanagari({ subsets: ["devanagari"], weight: ["400", "500", "600"], variable: "--font-ui-hi", display: "swap", preload: false });
+const uiTa = Anek_Tamil({ subsets: ["tamil"], weight: ["400", "500", "600"], variable: "--font-ui-ta", display: "swap", preload: false });
+
+const title = "Akshara — Hindu scripture, one verse at a time";
+const description =
+  "An iPhone app for Hindu scripture, one verse at a time, each explained in plain words: 46 complete texts in English, Hindi and Tamil, and the whole Rāmāyaṇa in English. On the App Store in January 2027.";
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: {
-    default: "Akshara — The Imperishable Library",
-    template: "%s · Akshara",
-  },
-  description:
-    "The Hindu canon — Vedas, Upanishads, Puranas, the epics, the Gita — told truthfully. Every claim marked as scriptural, symbolic, or historical, and every course ends with what science actually says.",
-  keywords: [
-    "Hindu texts", "Vedas", "Upanishads", "Puranas", "Bhagavad Gita",
-    "Shiva", "Sanskrit", "Indian philosophy", "Sanatana Dharma",
-  ],
-  openGraph: {
-    title: "Akshara — The Imperishable Library",
-    description:
-      "The Hindu canon, told truthfully. Scriptural, symbolic and historical kept honestly separate.",
-    type: "website",
-    siteName: "Akshara",
-    locale: "en",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Akshara — The Imperishable Library",
-    description:
-      "The Hindu canon, told truthfully. Scriptural, symbolic and historical kept honestly separate.",
-  },
+  title: { default: title, template: "%s · Akshara" },
+  description,
+  openGraph: { title, description, type: "website", siteName: "Akshara", locale: "en" },
+  twitter: { card: "summary_large_image", title, description },
   alternates: { canonical: "/" },
 };
 
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#17110a" },
-    { media: "(prefers-color-scheme: light)", color: "#efe3c6" },
-  ],
-};
+export const viewport: Viewport = { themeColor: "#5a2a1c", viewportFit: "cover" };
 
-/* Applied before paint so there is no theme/size flash. */
-const boot = `(function(){try{
-  var t=localStorage.getItem('ak-theme')||(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
-  var s=localStorage.getItem('ak-step')||'1';
-  var l=localStorage.getItem('ak-lang')||'en';
-  document.documentElement.setAttribute('data-theme',t);
-  document.documentElement.style.setProperty('--step',s);
-  document.documentElement.lang=l;
+/* Applied before paint, so the text size and language never flash.
+   Language: a saved choice first, else the browser's if it is Hindi or Tamil. */
+const boot = `(function(){var d=document.documentElement;d.classList.add('js');try{
+  d.style.setProperty('--step',localStorage.getItem('ak-step')||'1');
+  var l=localStorage.getItem('ak-lang');
+  if(l!=='en'&&l!=='hi'&&l!=='ta'){
+    l='en';var ls=navigator.languages||[navigator.language];
+    for(var i=0;i<ls.length;i++){var b=(ls[i]||'').toLowerCase().split('-')[0];
+      if(b==='hi'||b==='ta'){l=b;break;} if(b==='en'){break;}}
+  }
+  d.lang=l;
 }catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="light" suppressHydrationWarning>
+    <html lang="en" className={[sa, hi, ta, ui, uiHi, uiTa].map((f) => f.variable).join(" ")} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: boot }} />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Sans+Devanagari:wght@400;500;600&family=Noto+Serif+Tamil:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap"
-          rel="stylesheet"
-        />
       </head>
       <body>
         <LangProvider>
-          <a className="skip" href="#main">Skip to content</a>
-          <TopBar />
+          <SkipLink />
+          <Header />
           {children}
         </LangProvider>
       </body>
