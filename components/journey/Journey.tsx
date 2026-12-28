@@ -2,7 +2,7 @@
 
 import { SITE } from "@/lib/site";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BOOKS_12, SA_LANG, SHELVES, type Locale } from "@/lib/copy";
+import { BOOKS_12, SA_LANG, SHELF_IDS, SHELVES, type Locale } from "@/lib/copy";
 import { FEELINGS, GITA_2_47, PRASHNA_2_6, SHVET_4_5, inScript, type Verse } from "@/lib/verses";
 import { useLocale, useT } from "@/components/LangProvider";
 import Link from "next/link";
@@ -20,7 +20,7 @@ const stageText = (l: Locale): StageText => ({
 /** `why` texts mark a phrase with *stars*. */
 const starred = (s: string) => s.split("*").map((x, i) => (i % 2 ? <em key={i}>{x}</em> : x));
 
-export default function Journey() {
+export default function Journey({ verses }: { verses: Record<string, number> }) {
   const t = useT();
   const { locale } = useLocale();
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -275,8 +275,10 @@ export default function Journey() {
 
         <section className="beat white list" data-beat>
           <div className="text wide" data-fade>
-            <h2>{t.list.h2}</h2>
-            <p className="lead">{t.list.lead}</p>
+            <div className="row">
+              <h2>{t.list.h2}</h2>
+              <p className="lead">{t.list.lead}</p>
+            </div>
             <dl className={`shelves${narrow ? " folded" : ""}`}>
               {shelves.map((s) => (
                 <div key={s.name}>
@@ -288,7 +290,11 @@ export default function Journey() {
                     ) : s.name}
                   </dt>
                   <dd hidden={narrow && shelf !== s.name}>
-                    {s.works.map((w) => <span key={w}>{w}</span>)}
+                    <ul>
+                      {s.works.map((w, j) => (
+                        <li key={w}><span>{w}</span> <i aria-hidden /> <b>{verses[SHELF_IDS[s.id][j]].toLocaleString("en-IN")}</b></li>
+                      ))}
+                    </ul>
                   </dd>
                 </div>
               ))}
@@ -297,10 +303,12 @@ export default function Journey() {
               <p>{t.list.begin}</p>
               <a className="btn" href="#launch">{t.list.cta}</a>
             </div>
-            <div className="adding">
+            <div className="row adding">
               <h3>{t.list.adding}</h3>
-              <p>{t.list.addingBody}</p>
-              <p><Link className="go" href="/texts#list">{fill(PAGES[locale].doors.texts)}</Link></p>
+              <div>
+                <p>{t.list.addingBody}</p>
+                <p><Link className="go" href="/texts#list">{fill(PAGES[locale].doors.texts)}</Link></p>
+              </div>
             </div>
           </div>
         </section>

@@ -109,40 +109,53 @@ export const BOOKS_12: BookInfo[] = [
 
 /* ------------------------------------------------------------ all forty-six */
 
-export type Shelf = { name: string; works: string[] };
+export type Shelf = { id: string; name: string; works: string[] };
+/** The catalogue's ids for the names on each shelf, in the same order. */
+export const SHELF_IDS: Record<string, string[]> = {
+  upanishad: ["isha", "kena", "katha", "prashna", "mundaka", "mandukya", "taittiriya", "aitareya", "shvetashvatara"],
+  gita: ["gita", "ramcharitmanas"],
+  sutra: ["yogasutra", "samkhya", "shivasutra", "naradabhakti", "spanda-karika", "pratyabhijna-hridaya", "vedanga-jyotisha"],
+  veda: ["gayatri-mantra", "mahamrityunjaya", "purusha-sukta", "nasadiya-sukta", "devi-sukta", "shri-sukta", "narayana-sukta", "ganapati-atharvashirsha"],
+  names: ["vishnu-sahasranama", "lalita-sahasranama"],
+  shiva: ["shiva-tandava", "shiva-mahimna", "lingashtakam", "rudrashtakam", "dakshinamurti-stotra", "nirvana-shatkam"],
+  devi: ["soundarya-lahari", "mahishasuramardini", "kanakadhara", "annapurna-stotra", "ganga-lahari"],
+  vishnu: ["hanuman-chalisa", "rama-raksha", "mukundamala", "hari-stotra", "bhaja-govindam", "aditya-hridayam"],
+  tamil: ["tiruppavai"],
+};
+/** The order is also the balance: it breaks level into two columns and into three. */
 export const SHELVES: Record<Locale, Shelf[]> = {
   en: [
-    { name: "Upaniṣads", works: ["Īśa", "Kena", "Kaṭha", "Praśna", "Muṇḍaka", "Māṇḍūkya", "Taittirīya", "Aitareya", "Śvetāśvatara"] },
-    { name: "Gītā and Rāmāyaṇa", works: ["Bhagavad Gītā", "Rāmcaritmānas"] },
-    { name: "Sūtras and kārikās", works: ["Yoga Sūtra", "Sāṃkhya Kārikā", "Śiva Sūtra", "Nārada Bhakti Sūtra", "Spanda Kārikā", "Pratyabhijñā Hṛdaya", "Vedāṅga Jyotiṣa"] },
-    { name: "Vedic hymns and mantras", works: ["Gāyatrī Mantra", "Mahāmṛtyuñjaya Mantra", "Puruṣa Sūkta", "Nāsadīya Sūkta", "Devī Sūkta", "Śrī Sūkta", "Nārāyaṇa Sūkta", "Gaṇapati Atharvaśīrṣa"] },
-    { name: "The Thousand Names", works: ["Viṣṇu Sahasranāma", "Lalitā Sahasranāma"] },
-    { name: "For Śiva", works: ["Śiva Tāṇḍava", "Śivamahimna", "Liṅgāṣṭakam", "Rudrāṣṭakam", "Dakṣiṇāmūrti Stotra", "Nirvāṇa Ṣaṭkam"] },
-    { name: "For the Goddess", works: ["Saundarya Laharī", "Mahiṣāsuramardinī", "Kanakadhārā", "Annapūrṇā Stotra", "Gaṅgā Laharī"] },
-    { name: "For Viṣṇu, Rāma, Hanumān and Sūrya", works: ["Hanumān Cālīsā", "Rāmarakṣā", "Mukundamālā", "Hari Stotra", "Bhaja Govindam", "Āditya Hṛdayam"] },
-    { name: "Tamil", works: ["Tiruppāvai"] },
+    { id: "veda", name: "Vedic hymns and mantras", works: ["Gāyatrī Mantra", "Mahāmṛtyuñjaya Mantra", "Puruṣa Sūkta", "Nāsadīya Sūkta", "Devī Sūkta", "Śrī Sūkta", "Nārāyaṇa Sūkta", "Gaṇapati Atharvaśīrṣa"] },
+    { id: "upanishad", name: "Upaniṣads", works: ["Īśa", "Kena", "Kaṭha", "Praśna", "Muṇḍaka", "Māṇḍūkya", "Taittirīya", "Aitareya", "Śvetāśvatara"] },
+    { id: "gita", name: "Gītā and Rāmāyaṇa", works: ["Bhagavad Gītā", "Rāmcaritmānas"] },
+    { id: "devi", name: "For the Goddess", works: ["Saundarya Laharī", "Mahiṣāsuramardinī", "Kanakadhārā", "Annapūrṇā Stotra", "Gaṅgā Laharī"] },
+    { id: "vishnu", name: "For Viṣṇu, Rāma, Hanumān and Sūrya", works: ["Hanumān Cālīsā", "Rāmarakṣā", "Mukundamālā", "Hari Stotra", "Bhaja Govindam", "Āditya Hṛdayam"] },
+    { id: "tamil", name: "Tamil", works: ["Tiruppāvai"] },
+    { id: "shiva", name: "For Śiva", works: ["Śiva Tāṇḍava", "Śivamahimna", "Liṅgāṣṭakam", "Rudrāṣṭakam", "Dakṣiṇāmūrti Stotra", "Nirvāṇa Ṣaṭkam"] },
+    { id: "names", name: "The Thousand Names", works: ["Viṣṇu Sahasranāma", "Lalitā Sahasranāma"] },
+    { id: "sutra", name: "Sūtras and kārikās", works: ["Yoga Sūtra", "Sāṃkhya Kārikā", "Śiva Sūtra", "Nārada Bhakti Sūtra", "Spanda Kārikā", "Pratyabhijñā Hṛdaya", "Vedāṅga Jyotiṣa"] },
   ],
   hi: [
-    { name: "उपनिषद्", works: ["ईश", "केन", "कठ", "प्रश्न", "मुण्डक", "माण्डूक्य", "तैत्तिरीय", "ऐतरेय", "श्वेताश्वतर"] },
-    { name: "गीता और रामकथा", works: ["भगवद्गीता", "रामचरितमानस"] },
-    { name: "सूत्र और कारिकाएँ", works: ["योगसूत्र", "सांख्यकारिका", "शिवसूत्र", "नारदभक्तिसूत्र", "स्पन्दकारिका", "प्रत्यभिज्ञाहृदय", "वेदाङ्ग ज्योतिष"] },
-    { name: "वैदिक सूक्त और मन्त्र", works: ["गायत्री मन्त्र", "महामृत्युञ्जय मन्त्र", "पुरुष सूक्त", "नासदीय सूक्त", "देवी सूक्त", "श्री सूक्त", "नारायण सूक्त", "गणपति अथर्वशीर्ष"] },
-    { name: "सहस्रनाम", works: ["विष्णु सहस्रनाम", "ललिता सहस्रनाम"] },
-    { name: "शिव के लिए", works: ["शिवताण्डव", "शिवमहिम्न", "लिङ्गाष्टकम्", "रुद्राष्टकम्", "दक्षिणामूर्ति स्तोत्र", "निर्वाण षट्कम्"] },
-    { name: "देवी के लिए", works: ["सौन्दर्यलहरी", "महिषासुरमर्दिनी", "कनकधारा", "अन्नपूर्णा स्तोत्र", "गङ्गा लहरी"] },
-    { name: "विष्णु, राम, हनुमान और सूर्य के लिए", works: ["हनुमान चालीसा", "रामरक्षा", "मुकुन्दमाला", "हरि स्तोत्र", "भज गोविन्दम्", "आदित्य हृदयम्"] },
-    { name: "तमिल", works: ["तिरुप्पावै"] },
+    { id: "veda", name: "वैदिक सूक्त और मन्त्र", works: ["गायत्री मन्त्र", "महामृत्युञ्जय मन्त्र", "पुरुष सूक्त", "नासदीय सूक्त", "देवी सूक्त", "श्री सूक्त", "नारायण सूक्त", "गणपति अथर्वशीर्ष"] },
+    { id: "upanishad", name: "उपनिषद्", works: ["ईश", "केन", "कठ", "प्रश्न", "मुण्डक", "माण्डूक्य", "तैत्तिरीय", "ऐतरेय", "श्वेताश्वतर"] },
+    { id: "gita", name: "गीता और रामकथा", works: ["भगवद्गीता", "रामचरितमानस"] },
+    { id: "devi", name: "देवी के लिए", works: ["सौन्दर्यलहरी", "महिषासुरमर्दिनी", "कनकधारा", "अन्नपूर्णा स्तोत्र", "गङ्गा लहरी"] },
+    { id: "vishnu", name: "विष्णु, राम, हनुमान और सूर्य के लिए", works: ["हनुमान चालीसा", "रामरक्षा", "मुकुन्दमाला", "हरि स्तोत्र", "भज गोविन्दम्", "आदित्य हृदयम्"] },
+    { id: "tamil", name: "तमिल", works: ["तिरुप्पावै"] },
+    { id: "shiva", name: "शिव के लिए", works: ["शिवताण्डव", "शिवमहिम्न", "लिङ्गाष्टकम्", "रुद्राष्टकम्", "दक्षिणामूर्ति स्तोत्र", "निर्वाण षट्कम्"] },
+    { id: "names", name: "सहस्रनाम", works: ["विष्णु सहस्रनाम", "ललिता सहस्रनाम"] },
+    { id: "sutra", name: "सूत्र और कारिकाएँ", works: ["योगसूत्र", "सांख्यकारिका", "शिवसूत्र", "नारदभक्तिसूत्र", "स्पन्दकारिका", "प्रत्यभिज्ञाहृदय", "वेदाङ्ग ज्योतिष"] },
   ],
   ta: [
-    { name: "தமிழ்", works: ["திருப்பாவை"] },
-    { name: "உபநிடதங்கள்", works: ["ஈஶ", "கேந", "கட", "பிரஶ்ந", "முண்டக", "மாண்டூக்ய", "தைத்திரீய", "ஐதரேய", "ஶ்வேதாஶ்வதர"] },
-    { name: "கீதையும் ராமகதையும்", works: ["பகவத் கீதை", "ராமசரிதமானஸ்"] },
-    { name: "சூத்திரங்களும் காரிகைகளும்", works: ["யோக சூத்திரங்கள்", "சாங்கிய காரிகை", "சிவ சூத்திரங்கள்", "நாரத பக்தி சூத்திரங்கள்", "ஸ்பந்த காரிகை", "பிரத்யபிஞ்ஞா ஹிருதயம்", "வேதாங்க ஜோதிஷம்"] },
-    { name: "வேத சூக்தங்களும் மந்திரங்களும்", works: ["காயத்ரி மந்திரம்", "மகாமிருத்யுஞ்ஜய மந்திரம்", "புருஷ சூக்தம்", "நாசதீய சூக்தம்", "தேவி சூக்தம்", "ஸ்ரீ சூக்தம்", "நாராயண சூக்தம்", "கணபதி அதர்வசீர்ஷம்"] },
-    { name: "சகஸ்ரநாமங்கள்", works: ["விஷ்ணு சகஸ்ரநாமம்", "லலிதா சகஸ்ரநாமம்"] },
-    { name: "சிவனுக்கு", works: ["சிவ தாண்டவம்", "சிவ மகிம்ன ஸ்தோத்திரம்", "லிங்காஷ்டகம்", "ருத்ராஷ்டகம்", "தட்சிணாமூர்த்தி ஸ்தோத்திரம்", "நிர்வாண ஷட்கம்"] },
-    { name: "தேவிக்கு", works: ["சௌந்தர்ய லஹரி", "மகிஷாசுரமர்த்தினி", "கனகதாரா", "அன்னபூர்ணா ஸ்தோத்திரம்", "கங்கா லஹரி"] },
-    { name: "விஷ்ணு, ராமர், அனுமன், சூரியனுக்கு", works: ["அனுமான் சாலீசா", "ராம ரக்ஷா", "முகுந்தமாலை", "ஹரி ஸ்தோத்திரம்", "பஜ கோவிந்தம்", "ஆதித்ய ஹிருதயம்"] },
+    { id: "tamil", name: "தமிழ்", works: ["திருப்பாவை"] },
+    { id: "vishnu", name: "விஷ்ணு, ராமர், அனுமன், சூரியனுக்கு", works: ["அனுமான் சாலீசா", "ராம ரக்ஷா", "முகுந்தமாலை", "ஹரி ஸ்தோத்திரம்", "பஜ கோவிந்தம்", "ஆதித்ய ஹிருதயம்"] },
+    { id: "veda", name: "வேத சூக்தங்களும் மந்திரங்களும்", works: ["காயத்ரி மந்திரம்", "மகாமிருத்யுஞ்ஜய மந்திரம்", "புருஷ சூக்தம்", "நாசதீய சூக்தம்", "தேவி சூக்தம்", "ஸ்ரீ சூக்தம்", "நாராயண சூக்தம்", "கணபதி அதர்வசீர்ஷம்"] },
+    { id: "upanishad", name: "உபநிடதங்கள்", works: ["ஈஶ", "கேந", "கட", "பிரஶ்ந", "முண்டக", "மாண்டூக்ய", "தைத்திரீய", "ஐதரேய", "ஶ்வேதாஶ்வதர"] },
+    { id: "gita", name: "கீதையும் ராமகதையும்", works: ["பகவத் கீதை", "ராமசரிதமானஸ்"] },
+    { id: "devi", name: "தேவிக்கு", works: ["சௌந்தர்ய லஹரி", "மகிஷாசுரமர்த்தினி", "கனகதாரா", "அன்னபூர்ணா ஸ்தோத்திரம்", "கங்கா லஹரி"] },
+    { id: "shiva", name: "சிவனுக்கு", works: ["சிவ தாண்டவம்", "சிவ மகிம்ன ஸ்தோத்திரம்", "லிங்காஷ்டகம்", "ருத்ராஷ்டகம்", "தட்சிணாமூர்த்தி ஸ்தோத்திரம்", "நிர்வாண ஷட்கம்"] },
+    { id: "names", name: "சகஸ்ரநாமங்கள்", works: ["விஷ்ணு சகஸ்ரநாமம்", "லலிதா சகஸ்ரநாமம்"] },
+    { id: "sutra", name: "சூத்திரங்களும் காரிகைகளும்", works: ["யோக சூத்திரங்கள்", "சாங்கிய காரிகை", "சிவ சூத்திரங்கள்", "நாரத பக்தி சூத்திரங்கள்", "ஸ்பந்த காரிகை", "பிரத்யபிஞ்ஞா ஹிருதயம்", "வேதாங்க ஜோதிஷம்"] },
   ],
 };
 
@@ -223,7 +236,7 @@ const en: Copy = {
   wheel: { h2: "Turn the wheel", how: "Drag it, or use the arrows. Twelve of the forty-six are here.", prev: "Previous book", next: "Next book", of: "of" },
   list: {
     h2: "All forty-six",
-    lead: "Finished in all three languages, and in the app from the first day: 3,686 verses.",
+    lead: "Finished in all three languages, and in the app from the first day: 3,686 verses. The number beside each name is how many it holds.",
     begin: "You don’t need to know any of these names to begin.",
     adding: "And the whole Rāmāyaṇa",
     addingBody: "All seven books of Vālmīki, 23,470 verses, in English so far. The Mahābhārata and the Devī Māhātmya are still being translated, and the app says plainly which parts are missing.",
@@ -351,7 +364,7 @@ const hi: Copy = {
   wheel: { h2: "चक्र घुमाइए", how: "इसे खींचिए, या तीर दबाइए। छियालीस में से बारह यहाँ हैं।", prev: "पिछला ग्रन्थ", next: "अगला ग्रन्थ", of: "/" },
   list: {
     h2: "सभी छियालीस",
-    lead: "तीनों भाषाओं में पूरे, और पहले दिन से ऐप में: 3,686 श्लोक।",
+    lead: "तीनों भाषाओं में पूरे, और पहले दिन से ऐप में: 3,686 श्लोक। हर नाम के सामने उसके श्लोकों की गिनती है।",
     begin: "आरम्भ करने के लिए इनमें से एक भी नाम जानना ज़रूरी नहीं।",
     adding: "और पूरी रामायण",
     addingBody: "वाल्मीकि के सातों काण्ड, 23,470 श्लोक, अभी केवल अंग्रेज़ी में। महाभारत और देवीमाहात्म्य का अनुवाद चल रहा है, और ऐप साफ़ बताता है कि कौन-सा भाग अभी नहीं है।",
@@ -479,7 +492,7 @@ const ta: Copy = {
   wheel: { h2: "சக்கரத்தைச் சுழற்றுங்கள்", how: "இழுத்துச் சுழற்றுங்கள், அல்லது அம்புக்குறிகளை அழுத்துங்கள். நாற்பத்தாறில் பன்னிரண்டு இங்கே.", prev: "முந்தைய நூல்", next: "அடுத்த நூல்", of: "/" },
   list: {
     h2: "நாற்பத்தாறும்",
-    lead: "மூன்று மொழிகளிலும் முழுமையானவை, முதல் நாளிலிருந்தே செயலியில்: 3,686 சுலோகங்கள்.",
+    lead: "மூன்று மொழிகளிலும் முழுமையானவை, முதல் நாளிலிருந்தே செயலியில்: 3,686 சுலோகங்கள். ஒவ்வொரு பெயருக்கும் எதிரே அதன் சுலோகங்களின் எண்ணிக்கை உள்ளது.",
     begin: "தொடங்குவதற்கு இந்தப் பெயர்களில் எதுவும் தெரிந்திருக்க வேண்டியதில்லை.",
     adding: "முழு ராமாயணமும்",
     addingBody: "வால்மீகியின் ஏழு காண்டங்களும், 23,470 சுலோகங்கள், தற்போது ஆங்கிலத்தில் மட்டும். மகாபாரதமும் தேவி மாகாத்மியமும் இன்னும் மொழிபெயர்க்கப்படுகின்றன; எந்தப் பகுதி இன்னும் இல்லை என்பதைச் செயலி தெளிவாகச் சொல்கிறது.",

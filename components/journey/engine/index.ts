@@ -721,7 +721,7 @@ export class Stage {
       this.v2.copy(this.camera.position);
       this.camera.getWorldDirection(this.v);
       this.v.y = 0;
-      this.v2.addScaledVector(this.v.normalize(), 60);
+      this.v2.addScaledVector(this.v.normalize(), 160); // the sheet of milk is 320 across
       this.v2.y = 0;
       this.v2.project(this.camera);
       b.u.uHorizon.value = clamp(this.v2.y * 0.5 + 0.5, 0, 1);
@@ -766,7 +766,7 @@ export class Stage {
         shown = o;
         front = x.el;
       }
-      if (o > 0.03 && !this.mobile && !crossing && !x.el.closest("[data-hold]")) {
+      if (o > 0.03 && this.W >= 760 && !crossing && !x.el.closest("[data-hold]")) {
         const top = x.el.firstElementChild?.getBoundingClientRect().top ?? 99;
         const foot = x.el.lastElementChild?.getBoundingClientRect().bottom ?? 0;
         crossing = top < 84 && foot > 8;
