@@ -207,7 +207,7 @@ const en: Copy = {
     h1: ["Everyone quotes the Gītā.", "Now read it for yourself."],
     sub: "Akshara is an iPhone app for Hindu scripture, one verse at a time, explained in plain words: 46 complete texts in English, हिन्दी and தமிழ், and the whole Rāmāyaṇa in English. You don’t need to know Sanskrit, or to have read any of this before.",
     cta: "Email me at launch",
-    when: "On the App Store in January 2027",
+    when: "On the App Store in February 2027",
     hint: "Scroll, or move the lamp across the gold",
   },
   colours: {
@@ -278,7 +278,7 @@ const en: Copy = {
     steps: [
       { when: "Done", title: "46 texts, in three languages", body: "Each verse with its note. And the whole Rāmāyaṇa in English.", state: "done" },
       { when: "Now", title: "A private test on iPhone", body: "Meanwhile we are translating the Mahābhārata.", state: "now" },
-      { when: "January 2027", title: "The App Store", body: "Akshara opens to everyone with an iPhone.", state: "next" },
+      { when: "February 2027", title: "The App Store", body: "Akshara opens to everyone with an iPhone.", state: "next" },
       { when: "After that", title: "The rest of the shelf", body: "The Mahābhārata, then book after book, the shortest first.", state: "next" },
     ],
   },
@@ -335,7 +335,7 @@ const hi: Copy = {
     h1: ["गीता के श्लोक सबने सुने हैं।", "अब उन्हें स्वयं पढ़िए।"],
     sub: "अक्षर हिन्दू धर्मग्रन्थों का iPhone ऐप है, एक-एक श्लोक करके, सरल शब्दों में समझाया हुआ: 46 पूरे ग्रन्थ हिन्दी, English और தமிழ் में, और पूरी वाल्मीकि रामायण अंग्रेज़ी में। न संस्कृत आना ज़रूरी है, न पहले से कुछ पढ़ा होना।",
     cta: "आते ही मुझे बताइए",
-    when: "जनवरी 2027 में App Store पर",
+    when: "फ़रवरी 2027 में App Store पर",
     hint: "नीचे चलिए, या सोने पर दीया घुमाइए",
   },
   colours: {
@@ -406,7 +406,7 @@ const hi: Copy = {
     steps: [
       { when: "पूरा", title: "46 ग्रन्थ, तीन भाषाओं में", body: "हर श्लोक अपनी टिप्पणी के साथ। और पूरी रामायण अंग्रेज़ी में।", state: "done" },
       { when: "अभी", title: "iPhone पर निजी परीक्षण", body: "साथ-साथ महाभारत का अनुवाद चल रहा है।", state: "now" },
-      { when: "जनवरी 2027", title: "App Store", body: "अक्षर हर iPhone के लिए खुलेगा।", state: "next" },
+      { when: "फ़रवरी 2027", title: "App Store", body: "अक्षर हर iPhone के लिए खुलेगा।", state: "next" },
       { when: "उसके बाद", title: "बाक़ी ग्रन्थ", body: "महाभारत, फिर एक-एक करके बाक़ी सब, सबसे छोटा पहले।", state: "next" },
     ],
   },
@@ -463,7 +463,7 @@ const ta: Copy = {
     h1: ["கீதையைக் கேட்டிருக்கிறோம்.", "இனி பொருளோடு படிப்போம்."],
     sub: "அக்ஷரா, இந்து சமய நூல்களுக்கான iPhone செயலி; ஒவ்வொரு சுலோகமாக, எளிய விளக்கத்துடன். தமிழ், English, हिन्दी மூன்றிலும் 46 முழுமையான நூல்கள்; ஆங்கிலத்தில் முழு ராமாயணம். சமஸ்கிருதம் தெரிந்திருக்க வேண்டாம்; முன்பு படித்திருக்கவும் வேண்டாம்.",
     cta: "வந்ததும் தெரிவியுங்கள்",
-    when: "ஜனவரி 2027-இல் App Store-இல்",
+    when: "பிப்ரவரி 2027-இல் App Store-இல்",
     hint: "கீழே செல்லுங்கள், அல்லது பொன் மீது விளக்கை நகர்த்துங்கள்",
   },
   colours: {
@@ -534,7 +534,7 @@ const ta: Copy = {
     steps: [
       { when: "முடிந்தது", title: "46 நூல்கள், மூன்று மொழிகளில்", body: "ஒவ்வொரு சுலோகமும் அதன் குறிப்புடன். ஆங்கிலத்தில் முழு ராமாயணமும்.", state: "done" },
       { when: "இப்போது", title: "iPhone-இல் தனிப்பட்ட சோதனை", body: "கூடவே மகாபாரதம் மொழிபெயர்க்கப்படுகிறது.", state: "now" },
-      { when: "ஜனவரி 2027", title: "App Store", body: "iPhone வைத்திருக்கும் அனைவருக்கும் அக்ஷரா திறக்கும்.", state: "next" },
+      { when: "பிப்ரவரி 2027", title: "App Store", body: "iPhone வைத்திருக்கும் அனைவருக்கும் அக்ஷரா திறக்கும்.", state: "next" },
       { when: "அதன் பிறகு", title: "மீதி நூல்கள்", body: "மகாபாரதம், பிறகு ஒவ்வொன்றாக மற்றவை, மிகச் சிறியது முதலில்.", state: "next" },
     ],
   },

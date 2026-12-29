@@ -24,7 +24,7 @@ A story can be historically late, symbolically profound, and devotionally alive 
 
 ## What the site is now
 
-An introduction to the Akshara app (App Store, January 2027).
+An introduction to the Akshara app (App Store, February 2027).
 
 **The first page** follows a line of the Śvetāśvatara Upaniṣad (4.5), "red, white
 and black", through three worlds, drawn live in 3D as you scroll:

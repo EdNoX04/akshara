@@ -19,7 +19,7 @@ const uiTa = Anek_Tamil({ subsets: ["tamil"], weight: ["400", "500", "600"], var
 
 const title = "Akshara — Hindu scripture, one verse at a time";
 const description =
-  "An iPhone app for Hindu scripture, one verse at a time, each explained in plain words: 46 complete texts in English, Hindi and Tamil, and the whole Rāmāyaṇa in English. On the App Store in January 2027.";
+  "An iPhone app for Hindu scripture, one verse at a time, each explained in plain words: 46 complete texts in English, Hindi and Tamil, and the whole Rāmāyaṇa in English. On the App Store in February 2027.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

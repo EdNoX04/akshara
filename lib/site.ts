@@ -12,7 +12,7 @@ export const SITE = {
   contactEmail: "nilabhamukherjee04@gmail.com",
   /** Jurisdiction for the Terms. Fill in once the project has a legal home. */
   jurisdiction: "",
-  launch: "January 2027",
+  launch: "February 2027",
   /** Bump by hand when the text actually changes — never new Date(). */
   copyrightYear: 2026,
   lastUpdated: "27 December 2026",
