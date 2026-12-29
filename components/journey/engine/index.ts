@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { loadModel, loadTexture } from "./assets";
 import { Backdrop } from "./backdrop";
 import { SUTRAS } from "../sutras";
+import { Lamps } from "./fire";
 import { Drift, Garland, letterSheet } from "./glyphs";
 import { Word, loadLeaf } from "./word";
 import { rooms } from "./light";
@@ -49,7 +50,7 @@ const SHOTS: Shot[] = [
   /* 9 feelings */ { at: [0, 0.3, 0], w: 1.75, h: 1.6, az: 0.3, el: 0.3, zone: "feel" },
   /* 10 shiva   */ { at: [0, 0.98 * SCALE, 0], w: 1.75 * SCALE, h: 2.05 * SCALE, az: 0.26, el: -0.07, zone: "side" },
   /* 11 drum    */ { at: [0.2 * SCALE, 0.24 * SCALE, 0], w: 0.98 * SCALE, h: 0.86 * SCALE, az: -0.12, el: 0.05, zone: "drum" },
-  /* 12 words   */ { at: [0, 0.86 * SCALE, 0], w: 1.9 * SCALE, h: 2.42 * SCALE, az: -0.12, el: 0.07, zone: "left" },
+  /* 12 words   */ { at: [0, 1.7, 0], w: 3.5, h: 4.05, az: -0.1, el: 0.05, zone: "left" },
   /* 13 akshara */ { at: [0, 0.72, 0], w: 2.62, h: 1.7, az: 0, el: 0, zone: "name" },
   /* 14 stage   */ { at: [0, -1.2, 0], w: 5, h: 4.4, az: 0, el: 0, zone: "wide" },
   /* 15 launch  */ { at: [0, -3.4, 0], w: 1.45, h: 1.95, az: 0.0, el: 0.02, zone: "side" },
@@ -58,7 +59,7 @@ const WORD_Y = 1.24; // where the word hangs in the black world
 const PHONE2_Y = -3.4;
 const RING_AT = new THREE.Vector3();
 
-function zone(z: Zone, mobile: boolean) {
+function zone(z: Zone, mobile: boolean, aspect: number) {
   if (mobile)
     switch (z) {
       case "word": return { x: 0.5, y: 0.29, w: 0.96, h: 0.4 };
@@ -75,7 +76,7 @@ function zone(z: Zone, mobile: boolean) {
     case "wheel": return { x: 0.5, y: 0.47, w: 0.74, h: 0.5 };
     case "wide": return { x: 0.5, y: 0.52, w: 0.8, h: 0.6 };
     case "left": return { x: 0.29, y: 0.52, w: 0.52, h: 0.88 };
-    case "drum": return { x: 0.68, y: 0.5, w: 0.5, h: 0.6 };
+    case "drum": return { x: aspect < 1.5 ? 0.745 : 0.68, y: 0.5, w: 0.5, h: 0.6 };
     default: return { x: 0.71, y: 0.52, w: 0.5, h: 0.84 };
   }
 }
@@ -96,6 +97,9 @@ export class Stage {
   private milk?: Milk;
   private trident?: Trident;
   private garland = new Garland();
+  private hearth?: Lamps;
+  private hearthOn = false;
+  private dim = false;
   private drift: Drift;
   private ash: Ash;
   private beats: { el: HTMLElement; a: number; b: number }[] = [];
@@ -147,6 +151,7 @@ export class Stage {
     r.toneMapping = THREE.ACESFilmicToneMapping;
     r.toneMappingExposure = 1.02;
     r.autoClear = false;
+    r.localClippingEnabled = true;
     r.setClearColor(0x000000, 0);
     r.info.autoReset = true;
 
@@ -177,7 +182,7 @@ export class Stage {
     this.drift = new Drift(innerWidth < 760 ? 110 : 240, 2.4, -7.2);
     this.scenes.red.add(this.drift.mesh);
     this.ash = new Ash(innerWidth < 760 ? 260 : 620);
-    this.scenes.black.add(this.ash.points, this.garland.mesh);
+    this.scenes.black.add(this.ash.points, this.garland.mesh, this.garland.fire.mesh);
 
     this.measure = this.measure.bind(this);
     this.tick = this.tick.bind(this);
@@ -219,6 +224,8 @@ export class Stage {
       this.lotus = new Lotus(heart, red);
       this.lotus.group.position.y = LOTUS_Y;
       this.phone = new Phone(body, red);
+      // it comes up out of the flower's heart, so nothing of it shows below that
+      this.phone.above(LOTUS_Y + 0.1);
       this.scenes.red.add(this.lotus.group, this.phone.group);
       void this.loadScreens();
 
@@ -254,12 +261,19 @@ export class Stage {
       this.phone2 = new Phone(body, black);
       this.scenes.black.add(this.phone2.group);
       this.applyScreens();
+      this.hearth = new Lamps(await loadModel("/models/dipa.akm"), this.scenes.red.environment);
+      if (this.dead) return;
+      this.hearth.measure();
+      document.documentElement.toggleAttribute("data-hearth", true);
       // compile the shaders now, not in the middle of a scroll
       for (const k of ["red", "white", "black"] as World[]) {
         try {
           await this.renderer.compileAsync(this.scenes[k], this.camera);
         } catch {}
       }
+      try {
+        await this.renderer.compileAsync(this.hearth.scene, this.hearth.camera);
+      } catch {}
     } catch (e) {
       console.error(e);
       if (!this.word) this.ev.onFail?.();
@@ -439,6 +453,7 @@ export class Stage {
       const slack = Math.max(0, (r.height - vh) / 2 + (r.height > vh * 1.15 ? vh * 0.18 : 0));
       return { el, a: c - slack, b: c + slack };
     });
+    this.hearth?.measure();
     const order = this.beats.map((x) => x.el);
     this.fades = Array.from(document.querySelectorAll<HTMLElement>("[data-fade]")).map((el) => {
       const at = el.dataset.fade?.includes(",") ? el.dataset.fade.split(",").map(Number) : null;
@@ -491,7 +506,7 @@ export class Stage {
     const b = SHOTS[j];
     const fov = (30 * Math.PI) / 180;
     const fit = (s: Shot) => {
-      const z = zone(s.zone, this.mobile);
+      const z = zone(s.zone, this.mobile, f.aspect);
       return { z, hv: Math.max(s.h / z.h, s.w / (z.w * f.aspect)) };
     };
     const fa = fit(a);
@@ -564,6 +579,7 @@ export class Stage {
     this.adapt(ms);
 
     // where are we
+    this.scrollY = scrollY;
     this.want = this.at(this.scrollY);
     if (this.still) this.want = Math.round(this.want);
     if (this.first || this.still || Math.abs(this.want - this.T) > 2.6) {
@@ -604,6 +620,9 @@ export class Stage {
     lamp.intensity = this.still ? 0 : world === "white" ? 2 : 7;
     this.entered = Math.min(1, this.entered + f.dt * 0.7);
 
+    // the four lamps in their niches
+    this.hearthOn = !!this.hearth && T > 13.05 && this.hearth.update(f, clamp((T - 13.5) / 0.5) + (T > 13.05 ? 0.001 : 0), this.W, this.H, this.scrollY);
+
     if (world === "red") {
       if (this.drift.mesh.parent !== this.scenes.red) this.scenes.red.add(this.drift.mesh);
       if (this.word) {
@@ -619,15 +638,15 @@ export class Stage {
         g.visible = T > 0.15;
         g.rotation.y = this.still ? 0 : Math.sin(f.time * 0.12) * 0.12 + (T - 1) * 0.16;
         g.position.y = LOTUS_Y - ramp(T, 4.35, 5) * 0.34;
-        if (g.visible) this.lotus.update(f, this.bloomed, clamp(this.bloomed / 3.1), ramp(T, 3.4, 4.8));
+        if (g.visible) this.lotus.update(f, this.bloomed, clamp(this.bloomed / 3.1), ramp(T, 3.4, 4.8), ramp(T, 4.15, 4.75));
       }
       if (this.phone) {
-        const u = ramp(T, 4.2, 4.92);
+        const u = ramp(T, 4.3, 4.94);
         const g = this.phone.group;
         g.visible = u > 0.002;
         const push = ramp(T, 5.08, 5.47);
-        g.position.set(0, LOTUS_Y + lerp(-0.5, 0.98, u), 0);
-        g.scale.setScalar(lerp(0.62, 1, u));
+        g.position.set(0, LOTUS_Y + lerp(-0.42, 0.98, u), 0);
+        g.scale.setScalar(lerp(0.5, 1, u));
         const idle = this.still ? 0 : 1 - push;
         g.rotation.set((-0.05 + f.py * 0.1 * idle) * (1 - push), (-0.26 + (1 - u) * 2.4 + f.px * 0.24 * idle) * (1 - push), 0.012 * Math.sin(f.time * 0.7) * idle);
       }
@@ -668,7 +687,7 @@ export class Stage {
           this.sutra = n;
           this.ev.onSutra?.(n);
         }
-        this.garland.update(f, n, this.trident.heart, gather, this.v2.set(0, 0.72, 0), RING_AT.set(0, 1.72 - gone * 1.2, 0), ramp(T, 10.6, 11) * (1 - ramp(T, 11.4, 12)));
+        this.garland.update(f, n, this.trident.heart, gather, this.v2.set(0, 0.72, 0), RING_AT.set(0, 1.98 - gone * 1.2, 0), ramp(T, 10.6, 11) * (1 - ramp(T, 11.4, 12)));
       }
       const dawn = ramp(T, 14.25, 14.8);
       if (dawn > 0 && this.drift.mesh.parent !== this.scenes.black) this.scenes.black.add(this.drift.mesh);
@@ -701,13 +720,24 @@ export class Stage {
     b.u.uAspect.value = this.W / this.H;
     b.u.uPointer.value.set(this.mouse.sx, this.mouse.sy);
     b.u.uDawn.value = this.mobile ? ramp(T, 12.95, 13.75) : ramp(T, 12.55, 13.85);
-    b.u.uMoon.value = ramp(T, 9.36, 9.7) * (1 - (this.mobile ? ramp(T, 11.65, 11.95) : ramp(T, 12.9, 13.3)));
+    // the moon goes out as the ring of fire comes up, and leaves its place to the words
+    b.u.uMoon.value = ramp(T, 9.36, 9.7) * (1 - ramp(T, 11.6, 11.92));
     b.u.uMandala.value = world === "red" ? 1 - 0.62 * ramp(T, 0.5, 1.2) : 1 - 0.7 * ramp(T, 13.35, 13.9) + 0.45 * ramp(T, 14.5, 14.9);
     b.u.uQuiet.value.set(
       this.mobile ? 0 : Math.max(ramp(T, 0.55, 0.9) * (1 - ramp(T, 13.5, 14)), ramp(T, 14.5, 14.9)),
       this.mobile ? 1 : 1 - ramp(T, 0.55, 0.9),
     );
     b.u.uDrawn.value = world === "red" ? this.entered : ramp(T, 12.75, 13.7);
+    b.u.uPx.value = 1 / (this.H * this.dpr);
+    b.u.uNiches.value = this.hearthOn ? this.hearth!.count : 0;
+    const dusk = this.hearth ? this.hearth.dusk * (1 - ramp(T, 14.55, 15)) : 0;
+    b.u.uDusk.value = dusk;
+    if (dusk > 0.5 !== this.dim) document.documentElement.toggleAttribute("data-dusk", (this.dim = dusk > 0.5));
+    if (this.hearthOn)
+      for (let i = 0; i < this.hearth!.count; i++) {
+        b.u.uNiche.value[i].copy(this.hearth!.niche[i]);
+        b.u.uFlame.value[i].copy(this.hearth!.flame[i]);
+      }
     // the lamp that plays on the word lights the wall about it as well
     const w = world === "red" ? this.word : world === "black" ? this.word2 : undefined;
     if (w?.group.visible) {
@@ -732,6 +762,10 @@ export class Stage {
     r.render(b.scene, b.cam);
     r.clearDepth();
     r.render(this.scenes[world], this.camera);
+    if (this.hearthOn && ramp(T, 13.2, 13.7) > 0) {
+      r.clearDepth();
+      r.render(this.hearth!.scene, this.hearth!.camera);
+    }
 
     // the two crossings between worlds
     const white = T < 5.5 ? ramp(T, 5.4, 5.495) : 1 - ramp(T, 5.505, 5.62);
@@ -740,6 +774,7 @@ export class Stage {
       const c = b.veil;
       c.uInk.value = ink > 0 ? 1 : 0;
       c.uCover.value = ink > 0 ? clamp(ink) : white;
+      c.uDrop.value = clamp((T - 5.44) / 0.2);
       if (ink > 0) c.uColor.value.set(0.045, 0.041, 0.04);
       else c.uColor.value.set(0.985, 0.97, 0.94);
       r.render(b.veilScene, b.cam);
@@ -793,7 +828,7 @@ export class Stage {
     }
     const beat = Math.round(this.want);
     // text on its way out, or the trident reaching up, goes under the header, not through it
-    const under = crossing || (T > 10.5 && T < 11.95) ? "1" : "";
+    const under = crossing || (T > 10.12 && T < 11.95) ? "1" : "";
     if (under !== this.under) {
       this.under = under;
       document.documentElement.toggleAttribute("data-under", !!under);
@@ -829,6 +864,8 @@ export class Stage {
     this.dead = true;
     if (this.raf) cancelAnimationFrame(this.raf);
     this.ro.disconnect();
+    document.documentElement.removeAttribute("data-hearth");
+    document.documentElement.removeAttribute("data-dusk");
     removeEventListener("resize", this.measure);
     removeEventListener("scroll", this.onScroll);
     removeEventListener("pointermove", this.onMove);

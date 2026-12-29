@@ -62,6 +62,77 @@ uniform vec3 uDeep, uMid, uGlow;
 uniform vec3 uLamp;         /* the visitor's lamp: where, and how bright */
 uniform sampler2D uPlaster;
 uniform float uRough;
+/*
+ * Niches cut into the wall for lamps. Each is an opening with a real inside:
+ * the back wall is drawn smaller and nearer the middle of the picture, as the
+ * eye would see it, and what lies between the two is its ledge and its sides.
+ */
+uniform int uNiches;
+uniform float uDusk;
+uniform vec4 uNiche[4];     /* centre, half-width, how brightly its lamp burns */
+uniform vec3 uFlame[4];
+uniform float uPx;
+float arch(vec2 q){
+  q.x = abs(q.x);
+  float d = q.y > 0.0 ? length(vec2(q.x + 0.35, q.y)) - 1.35 : q.x - 1.0;
+  return max(d, -1.05 - q.y);
+}
+float daub(float d, float w, float aa, float n){ float k = w*(0.62+0.7*n); return (1.0 - smoothstep(k-aa, k+aa*1.4, d)); }
+vec3 niches(vec2 p, vec3 col, float grit){
+  /* oil burns golden, not red: it lifts the green of the ochre more than its red */
+  vec3 fire = vec3(1.08, 0.98, 0.56);
+  for (int i = 0; i < 4; i++) {
+    if (i >= uNiches) break;
+    float hw = uNiche[i].z, lit = uNiche[i].w;
+    vec2 q = (p - uNiche[i].xy)/hw, f = (uFlame[i].xy - uNiche[i].xy)/hw;
+    vec2 to = q - f;
+    float r2 = dot(to, to);
+    /* its light on the wall outside */
+    col += col * fire * lit * (0.62*exp(-r2*0.42) + 0.17*exp(-r2*0.05)) * (1.0 + grit*1.6) * mix(0.34, 1.0, smoothstep(-2.3, -0.9, q.y));   /* the ledge keeps it from the wall below */
+    if (abs(q.x) > 1.8 || q.y > 1.9 || q.y < -1.6) continue;
+    float aa = uPx/hw, d0 = arch(q);
+    float n = noise(p*31.0);
+    vec3 clay = uMid * (0.92 + 0.22*noise(p*64.0) + 0.16*fbm(p*9.0)) * (1.0 + grit);
+    /* the back wall, as seen from here */
+    vec2 eye = vec2(clamp(-uNiche[i].x*1.1, -0.8, 0.8) + uPointer.x*0.35, 1.15 + uPointer.y*0.3);
+    vec2 b = (q - eye*0.22)/0.78;
+    float d1 = arch(b);
+    vec3 in0;
+    if (d1 < 0.0) {
+      vec2 t = b - f;
+      float glow = lit*2.0/(1.0 + 1.9*dot(t,t));
+      /* years of smoke have gone up the same way */
+      float soot = exp(-pow((b.x - f.x*0.8)*1.9, 2.0)) * smoothstep(f.y + 0.1, 1.05, b.y) * (0.55 + 0.45*noise(b*vec2(5.0,2.2) + float(i)*7.0));
+      float amb = mix(0.40, 0.16, smoothstep(-1.0, 1.1, b.y)) * mix(0.42, 1.0, smoothstep(0.0, -0.42, d1));
+      in0 = clay*amb*(1.0 - 0.55*soot) + clay*fire*glow*(1.0 - 0.62*soot)*mix(0.72, 1.0, smoothstep(0.0, -0.3, d1));
+    } else {
+      float t = clamp(-d0/max(1e-3, -d0 + d1*0.78), 0.0, 1.0);    /* 0 at the front edge, 1 at the back */
+      bool ledge = -1.05 - b.y > (b.y > 0.0 ? -1.0 : abs(b.x) - 1.0);
+      if (ledge) {
+        float under = exp(-pow((q.x + 0.16)/0.46, 2.0) - pow((q.y + 0.93)/0.085, 2.0));
+        in0 = clay*mix(1.02, 0.46, t)*(1.0 - 0.72*under) + clay*fire*lit*0.92/(1.0 + 1.5*(q.x-f.x)*(q.x-f.x))*mix(0.55, 1.0, t)*(1.0 - 0.80*under);
+      } else {
+        vec2 m = b.y > 0.0 ? -normalize(vec2(b.x + sign(b.x)*0.35, b.y)) : vec2(-sign(b.x), 0.0);
+        float facing = max(0.0, dot(m, -normalize(to)));
+        float amb = mix(0.60, 0.20, t) * mix(1.0, 0.55, smoothstep(0.0, 1.2, b.y));
+        in0 = clay*amb + clay*fire*lit*facing*1.30/(1.0 + 0.9*r2);
+      }
+    }
+    in0 = in0/(1.0 + max(vec3(0.0), in0 - 0.62)*0.75);        /* bright plaster does not burn out */
+    col = mix(col, in0, smoothstep(aa, -aa, d0));
+    /* the lip is worn smooth, and catches the light */
+    col *= 1.0 + (0.16 + 0.30*lit)*exp(-pow((d0 - 0.012)/0.022, 2.0));
+    /* a line and dots of rice paste round the opening */
+    float along = q.y < 0.0 ? q.y + 1.05 : 1.05 + 1.35*atan(q.y, abs(q.x) + 0.35);
+    float sp = 0.2347, du = mod(along, sp) - sp*0.5;
+    float m0 = daub(abs(d0 - 0.115), 0.020, aa, n) * step(-1.05, q.y);
+    m0 = max(m0, daub(max(0.0, length(vec2(du, d0 - 0.245)) - 0.026), 0.020, aa, n) * step(-1.05, q.y));
+    m0 = max(m0, daub(abs(q.y + 1.165), 0.020, aa, n) * step(abs(q.x), 1.32));
+    vec3 rice = vec3(0.945,0.890,0.795) * (0.80 + grit) + fire*lit*0.10*exp(-r2*0.3);
+    col = mix(col, rice, m0*(0.55 + 0.35*n)*0.86);
+  }
+  return col;
+}
 vec3 red(vec2 p, vec2 c){
   float d = length((p-c)*vec2(1.0,1.12));
   vec3 col = mix(uGlow, uMid, smoothstep(0.0, 0.70, d));
@@ -109,6 +180,9 @@ vec3 red(vec2 p, vec2 c){
   vec3 rice = vec3(0.945,0.890,0.795) * (0.90 + 0.34*uLamp.z*exp(-away*3.0) + raked*0.8 - clamp(lip, -0.5, 0.5)*0.30);
   fade *= 1.0 - 0.7*smoothstep(0.915, 0.955, uv0.y);      /* nor behind the menu */
   col = mix(col, rice, clamp(m,0.0,1.0) * 0.62 * fade * drawn * uMandala);
+  /* the hall goes dim as the lamps come up, so they are what lights it, and the words beside them stay clear */
+  col *= 1.0 - uDusk*vec3(0.32, 0.37, 0.40);
+  if (uNiches > 0) col = niches(p, col, raked*0.8);
   return col;
 }
 vec3 white(vec2 uv){
@@ -159,7 +233,7 @@ void main(){
 const VEIL = `
 precision highp float;
 varying vec2 uv0;
-uniform float uAspect, uCover, uInk;
+uniform float uAspect, uCover, uInk, uDrop;
 uniform vec3 uColor;
 ${NOISE}
 void main(){
@@ -172,7 +246,18 @@ void main(){
     float d = length(p*vec2(0.62,1.0)) + (n-0.38)*0.75;
     a = smoothstep(front+0.10, front-0.16, d);
   }
-  gl_FragColor = vec4(uColor, a);
+  vec3 c = uColor;
+  if (uInk < 0.5) {
+    /* the phone's cream page becomes milk: a drop falls in it, and the rings go out */
+    vec2 p = (uv0-vec2(0.5,0.46))*vec2(uAspect,1.0);
+    float d = length(p*vec2(1.0,1.55)), run = uDrop*1.9;
+    float ring = sin((d - run)*34.0) * smoothstep(run + 0.05, run - 0.10, d) * smoothstep(run - 0.95, run - 0.12, d);
+    float slope = ring * clamp(p.y/max(d,0.05)*0.8 - p.x/max(d,0.05)*0.5, -1.0, 1.0) * exp(-d*0.9);
+    c = mix(c, vec3(0.972,0.962,0.944), smoothstep(0.0, 0.6, uDrop));
+    c += slope*vec3(0.060,0.066,0.074) - abs(ring)*vec3(0.012,0.016,0.022);
+    c += 0.05*exp(-d*d*160.0)*(1.0-uDrop)*vec3(-0.6,-0.8,-1.0);
+  }
+  gl_FragColor = vec4(c, a);
 }`;
 
 /** Red ochre: a pigment, not a signal colour. Also used by the page's own styles. */
@@ -200,11 +285,17 @@ export class Backdrop {
     uLamp: { value: new THREE.Vector3(-0.4, 0.45, 0) },
     uPlaster: { value: null as THREE.Texture | null },
     uRough: { value: 0 },
+    uNiches: { value: 0 },
+    uDusk: { value: 0 },
+    uNiche: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) },
+    uFlame: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) },
+    uPx: { value: 0.001 },
   };
   veil = {
     uAspect: this.u.uAspect,
     uCover: { value: 0 },
     uInk: { value: 0 },
+    uDrop: { value: 0 },
     uColor: { value: new THREE.Vector3(1, 1, 1) },
   };
   constructor() {

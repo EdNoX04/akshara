@@ -17,3 +17,6 @@ art/fonts/node_modules
 
 # the raw export of the app's catalogue; art/catalogue/split.py makes what the site needs from it
 data/catalogue.json
+
+# made by Python when the Blender scripts run
+__pycache__/

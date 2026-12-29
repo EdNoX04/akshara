@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { SUTRAS } from "../sutras";
+import { Fire } from "./fire";
 import { TAU, clamp, follow, lerp, smooth, type Frame } from "./util";
 
 /*
@@ -147,7 +148,7 @@ const Q = new THREE.Quaternion();
 const E = new THREE.Euler();
 const P = new THREE.Vector3();
 const S = new THREE.Vector3();
-const RING = 1.02;
+const RING = 1.2; // the letters; the flames stand just outside them
 const A = new THREE.Vector3();
 
 /** Flecks of leaf adrift in the red air; they turn away from the pointer. */
@@ -213,12 +214,14 @@ export class Drift {
 /**
  * All the letters of the fourteen sūtras. They leave the drum and take their
  * places in a ring about the trident's head, first sūtra at the top and on
- * round, like the ring that stands about a bronze Naṭarāja.
+ * round, and each lights a flame as it arrives: the ring of fire that stands
+ * about a bronze Naṭarāja (prabhāmaṇḍala; tiruvāci in Tamil).
  */
 export class Garland {
   private l = leaves(LETTER_COUNT, "#fff1d6", "#8d6a3c", [30, 60], true);
   private k = new Float32Array(LETTER_COUNT);
   private flash = new Float32Array(LETTER_COUNT);
+  fire = new Fire(LETTER_COUNT, true, 0.34);
   /** Struck by hand; the scroll may have released more. */
   struck = 0;
   get mesh() {
@@ -245,7 +248,7 @@ export class Garland {
       const k = this.k[i];
       if (k > 0.004) any = true;
       const a = Math.PI / 2 - (i / LETTER_COUNT) * TAU - turn;
-      A.set(Math.cos(a) * RING, to.y + Math.sin(a) * RING + tight * 0.5, -0.2);
+      A.set(Math.cos(a) * RING, to.y + Math.sin(a) * RING + tight * 0.62, -0.2);
       const burst = Math.sin(Math.PI * clamp(k));
       P.copy(from).lerp(A, smooth(clamp(k)));
       // out to the side of the drum first, then up
@@ -263,12 +266,18 @@ export class Garland {
       const fadeOut = 1 - smooth(clamp((gather - 0.42) / 0.3));
       // the ones that fly up do not cross the header
       const low = smooth(clamp((0.86 - A.copy(P).project(f.camera).y) / 0.14));
-      M.compose(P, Q.setFromEuler(E), S.setScalar(low * 0.2 * smooth(clamp(k * 1.6)) * lerp(1, 0.7, gather) * fadeOut + 1e-5));
+      M.compose(P, Q.setFromEuler(E), S.setScalar(low * 0.176 * smooth(clamp(k * 1.6)) * lerp(1, 0.7, gather) * fadeOut + 1e-5));
       m.setMatrixAt(i, M);
       this.l.glow.setX(i, this.flash[i]);
+      // the flame waits until its letter is in place, and is the first thing to go
+      const lit = smooth(clamp((k - 0.8) / 0.18)) * (1 - tight) * (1 - smooth(clamp(gather * 3.2)));
+      const r = RING + 0.135;
+      this.fire.set(i, Math.cos(a) * r, to.y + Math.sin(a) * r + tight * 0.62, -0.24, 0.31 + 0.055 * Math.sin(i * 2.3), a - Math.PI / 2, lit * (1 + this.flash[i] * 0.8), i * 0.731, 0);
     }
     m.instanceMatrix.needsUpdate = true;
     this.l.glow.needsUpdate = true;
     m.visible = any && !!this.l.mat.uniforms.sheet.value;
+    this.fire.mesh.visible = m.visible && tight < 0.98 && gather < 0.34;
+    if (this.fire.mesh.visible) this.fire.update(f);
   }
 }

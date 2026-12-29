@@ -11,6 +11,7 @@ bakes each vertex's ambient shadow (Cycles AO) and its edge wear into the mesh.
   trisula   Śiva's trident with its red cloth and nāga; the ḍamaru and its two
             strikers are separate parts, so it can be played
   phone     a plain phone body; the page puts the app's own screen on it
+  dipa      an oil lamp of fired clay, with its oil and its wick
 
 Run (Blender 5.x), all of them or one:
   blender -b -P art/blender/live.py -- --out public/models
@@ -1092,6 +1093,92 @@ def phone():
     part("phone", finish_mesh(bm, "buttons", sharp_angle=0.9), "titanium")
 
 
+# ---------------------------------------------------------------- the clay lamp
+
+
+def dipa():
+    """An oil lamp of fired clay, thrown on a wheel and pinched to a lip on the right. One unit wide, standing on z = 0."""
+    FOOT, RIM, WALL = 0.2, 0.37, 0.034
+
+    def outline(th, k):
+        """Radius at angle th; k says how far the pinched lip reaches at this height (0 at the foot, 1 at the rim)."""
+        th = (th + math.pi) % TAU - math.pi
+        lip = math.exp(-(abs(th) / 0.36) ** 2.0)
+        nip = math.exp(-((abs(th) - 0.74) / 0.3) ** 2)
+        return 1 + k * (0.68 * lip - 0.07 * nip)
+
+    # crowd the rings towards the lip, where the clay bends most
+    N = 120
+    ths = []
+    for i in range(N):
+        a = -math.pi + TAU * i / N
+        ths.append(a - 0.62 * math.sin(a))
+    # up the outside, over the rim, down the inside: (radius on the plain side, height, lip)
+    prof = [(0.0, 0.012), (0.1, 0.012), (0.165, 0.010), (FOOT - 0.014, 0.0), (FOOT, 0.004), (FOOT + 0.006, 0.016), (FOOT - 0.004, 0.03), (FOOT - 0.012, 0.042)]
+    M = 26
+    for i in range(1, M + 1):
+        t = i / M
+        r = FOOT - 0.012 + (RIM - FOOT + 0.012) * math.sin(t * math.pi / 2) ** 0.82
+        z = 0.042 + 0.205 * t ** 1.25
+        r += 0.0016 * math.sin(t * 34)                       # the potter's fingers
+        for g in (0.60, 0.88):                               # two cut lines
+            r -= 0.0085 * math.exp(-((t - g) / 0.016) ** 2)
+        prof.append((r, z))
+    prof += [(RIM + 0.004, 0.257), (RIM + 0.002, 0.266), (RIM - 0.008, 0.272), (RIM - WALL * 0.6, 0.272), (RIM - WALL, 0.265)]
+    for i in range(1, 13):
+        t = i / 12
+        prof.append(((RIM - WALL) * math.cos(t * math.pi / 2) ** 0.7 if i < 12 else 0.0, 0.265 - 0.185 * math.sin(t * math.pi / 2)))
+
+    def place(r, z, th):
+        k = min(1.0, max(0.0, (z - 0.03) / 0.23)) ** 1.5
+        R = r * outline(th, k)
+        lip = math.exp(-(abs(th) / 0.42) ** 2)
+        wob = 0.0022 * math.sin(3 * th + 1.0) + 0.0016 * math.sin(5 * th + 2.0)      # by hand, so never quite true
+        return Vector((R * math.cos(th) * (1 + wob * 2), R * math.sin(th), z + k * (0.030 * lip * (R / 0.6) ** 2 + wob)))
+
+    bm = bmesh.new()
+    rings = []
+    for r, z in prof:
+        rings.append([bm.verts.new((0, 0, z))] if r < 1e-6 else [bm.verts.new(place(r, z, th)) for th in ths])
+    for A, B in zip(rings, rings[1:]):
+        for k in range(N):
+            j = (k + 1) % N
+            if len(A) == 1:
+                bm.faces.new((A[0], B[k], B[j]))
+            elif len(B) == 1:
+                bm.faces.new((A[k], A[j], B[0]))
+            else:
+                bm.faces.new((A[k], A[j], B[j], B[k]))
+    # pellets of clay pressed on between the two lines
+    t = 0.745
+    r0, z0 = FOOT - 0.012 + (RIM - FOOT + 0.012) * math.sin(t * math.pi / 2) ** 0.82, 0.042 + 0.205 * t ** 1.25
+    n = 30
+    for i in range(n):
+        th = 0.52 + (TAU - 1.04) * i / (n - 1)
+        c = place(r0 - 0.0045, z0, th)
+        add_sphere(bm, c, 0.0135, scale=(1, 1, 1), segs=(12, 8))
+    part("dipa", finish_mesh(bm, "clay"), "clay")
+
+    # the oil, lying level a little below the rim
+    bm = bmesh.new()
+    lvl = 0.216
+    edge = [bm.verts.new(place(RIM - WALL * 1.05, 0.232, th).xy.to_3d() * 0.985 + Vector((0, 0, lvl))) for th in ths]
+    mid = [bm.verts.new(place(RIM - WALL * 1.05, 0.232, th).xy.to_3d() * 0.93 + Vector((0, 0, lvl - 0.004))) for th in ths]
+    c = bm.verts.new((0.05, 0, lvl - 0.004))
+    for k in range(N):
+        j = (k + 1) % N
+        bm.faces.new((edge[k], edge[j], mid[j], mid[k]))
+        bm.faces.new((mid[k], mid[j], c))
+    part("dipa", finish_mesh(bm, "oil"), "oil")
+
+    # a wick of twisted cotton, soaked at one end and burnt at the other
+    path = [Vector(p) for p in ((-0.2, 0.07, lvl - 0.006), (-0.04, 0.03, lvl), (0.16, -0.012, lvl + 0.004), (0.34, 0.004, 0.238), (0.47, 0.0, 0.274), (0.55, 0, 0.308), (0.585, 0, 0.345))]
+    pts = [Vector(p) for p in curve(path, per=9)]
+    bm = bmesh.new()
+    rope(bm, pts, 0.0165, strands=3, turns=6.5, sides=9)
+    part("dipa", finish_mesh(bm, "wick"), "wick")
+
+
 # ---------------------------------------------------------------- run
 
 
@@ -1100,7 +1187,7 @@ LOOK = {
     "marigold": ((0.95, 0.28, 0.01), 0.0, 0.7), "marigold2": ((0.98, 0.6, 0.02), 0.0, 0.7), "leaf": ((0.06, 0.22, 0.03), 0.0, 0.5),
     "cloth": ((0.45, 0.01, 0.015), 0.0, 0.75), "lacquer-red": ((0.55, 0.015, 0.012), 0.0, 0.18), "lacquer-yellow": ((0.85, 0.5, 0.02), 0.0, 0.18),
     "lacquer-green": ((0.015, 0.12, 0.03), 0.0, 0.18), "lacquer-black": ((0.01, 0.01, 0.01), 0.0, 0.2), "skin": ((0.75, 0.68, 0.56), 0.0, 0.7),
-    "rope": ((0.72, 0.67, 0.58), 0.0, 0.85), "titanium": ((0.7, 0.62, 0.52), 1.0, 0.3), "glass": ((0.01, 0.01, 0.01), 0.0, 0.1), "backglass": ((0.25, 0.03, 0.02), 0.2, 0.3),
+    "rope": ((0.72, 0.67, 0.58), 0.0, 0.85), "clay": ((0.52, 0.2, 0.09), 0.0, 0.72), "oil": ((0.45, 0.2, 0.02), 0.0, 0.05), "wick": ((0.8, 0.7, 0.55), 0.0, 0.9), "titanium": ((0.7, 0.62, 0.52), 1.0, 0.3), "glass": ((0.01, 0.01, 0.01), 0.0, 0.1), "backglass": ((0.25, 0.03, 0.02), 0.2, 0.3),
 }
 
 
@@ -1166,8 +1253,8 @@ def quick_look(model):
         obj.hide_render = True
 
 
-want = set(args.only.split(",")) if args.only else {"lotus", "cakra", "trisula", "phone"}
-for name, fn in (("lotus", lotus), ("cakra", cakra), ("trisula", trisula), ("phone", phone)):
+want = set(args.only.split(",")) if args.only else {"lotus", "cakra", "trisula", "phone", "dipa"}
+for name, fn in (("lotus", lotus), ("cakra", cakra), ("trisula", trisula), ("phone", phone), ("dipa", dipa)):
     if name in want:
         before = set(MODELS)
         fn()

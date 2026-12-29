@@ -401,7 +401,7 @@ export default function Journey({ verses }: { verses: Record<string, number> }) 
             <ol>
               {t.stage.steps.map((s) => (
                 <li key={s.when} className={s.state} aria-current={s.state === "now" ? "step" : undefined}>
-                  <Lamp lit={s.state !== "next"} />
+                  <Lamp state={s.state} />
                   <span className="when">{s.when}</span>
                   <h3>{s.title}</h3>
                   <p>{s.body}</p>
@@ -427,9 +427,12 @@ export default function Journey({ verses }: { verses: Record<string, number> }) 
 }
 
 /** A clay lamp, lit for what is done and what is under way. */
-function Lamp({ lit }: { lit: boolean }) {
+function Lamp({ state }: { state: string }) {
+  // the 3D stands a real one in a niche here; the drawing is for pages without it
+  const lit = state !== "next";
   return (
-    <svg className="lamp" width="58" height="62" viewBox="0 0 58 62" fill="none" aria-hidden>
+    <span className="lamp" data-lamp={state} aria-hidden>
+    <svg width="58" height="62" viewBox="0 0 58 62" fill="none" aria-hidden>
       {lit && (
         <g className="flame">
           <path d="M46 34c-5.200-3.400-6-9.400-3.200-14.600C44.400 16.400 46.600 13 46.200 7c5 4.600 8.200 10.200 8 16.400-.1 5-3 9-8.200 10.600Z" fill="#f59a23" />
@@ -440,6 +443,7 @@ function Lamp({ lit }: { lit: boolean }) {
       <path d="M2 36.500c4.500 3.200 12 4.500 21 4.500 11.500 0 20.500-2.200 30-6.800-1.600 11.800-9.600 19.200-20.600 20.900l1.400 4.200H16.600l1.400-4.300C9.400 52.800 3.400 46 2 36.500Z" fill={lit ? "#c8602b" : "none"} stroke={lit ? "#ffd9a8" : "#fff2df"} strokeWidth="1.400" strokeLinejoin="round" />
       <path d="M8.500 46.500c8 4 25 4.300 36-1.500" stroke={lit ? "#ffd9a8" : "#fff2df"} strokeWidth="1.200" strokeLinecap="round" strokeDasharray="0.100 4.200" />
     </svg>
+    </span>
   );
 }
 

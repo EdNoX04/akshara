@@ -48,16 +48,20 @@ function room(renderer: THREE.WebGLRenderer, top: string, mid: string, low: stri
   return tex;
 }
 
+/** The red hall alone, for pages that need no other. */
+export const redRoom = (renderer: THREE.WebGLRenderer) =>
+  room(renderer, "#ffcf9e", "#8a5238", "#24120c", 0.66, [
+    { at: [-7, 7, 8], size: [6, 7], color: "#fff0d8", power: 9 },
+    { at: [9, 3, 5], size: [2.2, 10], color: "#ffd9a0", power: 6 },
+    { at: [-10, -1, 1], size: [1.4, 11], color: "#ffb070", power: 4 },
+    { at: [2, 11, -3], size: [10, 2.4], color: "#ffe9cc", power: 5 },
+    { at: [4, -8, 6], size: [7, 2], color: "#e08a55", power: 1.5 },
+    { at: [0, 1, -12], size: [16, 5], color: "#c2714a", power: 1.2 },
+  ]);
+
 export function rooms(renderer: THREE.WebGLRenderer) {
   return {
-    red: room(renderer, "#ffcf9e", "#8a5238", "#24120c", 0.66, [
-      { at: [-7, 7, 8], size: [6, 7], color: "#fff0d8", power: 9 },
-      { at: [9, 3, 5], size: [2.2, 10], color: "#ffd9a0", power: 6 },
-      { at: [-10, -1, 1], size: [1.4, 11], color: "#ffb070", power: 4 },
-      { at: [2, 11, -3], size: [10, 2.4], color: "#ffe9cc", power: 5 },
-      { at: [4, -8, 6], size: [7, 2], color: "#e08a55", power: 1.5 },
-      { at: [0, 1, -12], size: [16, 5], color: "#c2714a", power: 1.2 },
-    ]),
+    red: redRoom(renderer),
     white: room(renderer, "#ffffff", "#e9e2d8", "#b9ad9c", 0.95, [
       { at: [-7, 8, 7], size: [7, 6], color: "#ffffff", power: 6 },
       { at: [9, 5, 4], size: [2.4, 9], color: "#fff6e6", power: 4 },

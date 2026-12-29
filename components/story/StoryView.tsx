@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import Alpana from "@/components/Alpana";
 import Footer from "@/components/Footer";
 import { useLocale } from "@/components/LangProvider";
 import Notify from "@/components/Notify";
@@ -84,6 +85,8 @@ export default function StoryView() {
         )}
 
         <section className="band ochre open" data-ink="#f1e0c4">
+          <Alpana className="hall" />
+          <Strand />
           <div className="open-in">
             <h1>{t.h1}</h1>
             <p className="lead">{t.sub}</p>
@@ -186,6 +189,33 @@ export default function StoryView() {
       <Footer />
     </>
   );
+}
+
+/* ------------------------------------------------------------ the pearls the verse speaks of */
+
+function Strand() {
+  const c = useRef<HTMLCanvasElement>(null);
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const canvas = c.current!;
+    const host = canvas.parentElement!;
+    let stop = () => {};
+    let gone = false;
+    (async () => {
+      if (!document.createElement("canvas").getContext("webgl2")) return;
+      const { Pearls } = await import("./pearls");
+      await document.fonts.ready;
+      if (gone) return;
+      const p = new Pearls(canvas, host, host.querySelector<HTMLElement>(".pin-start")!, host.querySelector<HTMLElement>(".open-in")!);
+      stop = () => p.dispose();
+      setOn(true);
+    })().catch((e) => console.error(e));
+    return () => {
+      gone = true;
+      stop();
+    };
+  }, []);
+  return <canvas ref={c} className={`strand${on ? " on" : ""}`} aria-hidden />;
 }
 
 /* ------------------------------------------------------------ the line, said in pairs */

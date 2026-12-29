@@ -132,21 +132,38 @@ export class Lotus {
           float vein = 0.5+0.5*cos((vLeaf.x*(1.0+0.35*(1.0-vLeaf.y)))*46.0);
           vein = pow(vein, 5.0) * (1.0-smoothstep(0.75,1.0,vLeaf.y)) * smoothstep(0.02,0.2,vLeaf.y);
           float tipc = smoothstep(0.30, 1.0, vLeaf.y + abs(vLeaf.x)*0.16);
-          vec3 flesh = mix(vec3(0.98,0.86,0.62), vec3(0.985,0.72,0.66), smoothstep(0.0,0.42,vLeaf.y));
-          flesh = mix(flesh, vec3(0.86,0.16,0.27), tipc*0.92);
-          flesh *= 1.0 - vein*0.13;
+          vec3 flesh = mix(vec3(0.90,0.80,0.52), vec3(0.90,0.60,0.58), smoothstep(0.0,0.40,vLeaf.y));
+          flesh = mix(flesh, vec3(0.76,0.25,0.37), smoothstep(0.22,0.70,vLeaf.y + abs(vLeaf.x)*0.20)*0.72);
+          flesh = mix(flesh, vec3(0.60,0.045,0.15), pow(tipc, 1.7)*0.92);
+          /* a lotus petal is streaked along its length, finely, and never evenly */
+          float streak = 0.5 + 0.5*sin(vLeaf.x*31.0 + 3.0*sin(vLeaf.x*7.0 + vSeed*20.0));
+          flesh *= mix(vec3(1.0), vec3(0.93,0.80,0.83), streak*0.55*smoothstep(0.12,0.5,vLeaf.y));
+          flesh *= mix(vec3(1.0), vec3(0.88,0.70,0.75), vein*0.52);
           vec3 bronzed = mix(vec3(0.56,0.31,0.12), vec3(0.23,0.09,0.03), vein*0.55 + (1.0-smoothstep(0.0,0.35,vLeaf.y))*0.5);
           diffuseColor.rgb = mix(bronzed, flesh, life);
-          float pAo = mix(0.30, 1.0, smoothstep(0.0, 0.46, vLeaf.y));
+          /* the ring above shades the one below it, most where they lie close */
+          float over = vRing > 2.5 ? 0.34 : 0.62;
+          float pAo = mix(0.22, 1.0, smoothstep(0.0, over, vLeaf.y + 0.10*abs(vLeaf.x)));
           pAo *= 1.0 - 0.62*(1.0-life)*smoothstep(0.15, 1.0, vLeaf.x);   /* the edge tucked under is in shade */`
         )
-        .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(0.4, 0.56, life);")
+        .replace(
+          "#include <normal_fragment_maps>",
+          `#include <normal_fragment_maps>
+          { /* the veins stand up a little */
+            float vh = vein*0.00035*life;
+            vec3 vS = dFdx(vViewPosition), vT = dFdy(vViewPosition);
+            vec3 vA = cross(vT, normal), vB = cross(normal, vS);
+            float vD = dot(vS, vA);
+            normal = normalize(abs(vD)*normal + sign(vD)*(dFdx(vh)*vA + dFdy(vh)*vB));
+          }`
+        )
+        .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(0.4, 0.52, life);")
         .replace("#include <metalnessmap_fragment>", "#include <metalnessmap_fragment>\nmetalnessFactor = mix(1.0, 0.0, life);")
         .replace(
           "#include <aomap_fragment>",
           `#include <aomap_fragment>
           reflectedLight.indirectDiffuse *= pAo;
-          reflectedLight.directDiffuse *= mix(0.55, 1.0, pAo);
+          reflectedLight.directDiffuse *= mix(0.34, 1.0, pAo);
           reflectedLight.indirectSpecular *= pAo * mix(0.72, 0.45, life);
           reflectedLight.directSpecular *= mix(0.45, 1.0, life);`
         )
@@ -154,7 +171,7 @@ export class Lotus {
           "#include <emissivemap_fragment>",
           `#include <emissivemap_fragment>
           /* light held in the petal, strongest near the heart */
-          totalEmissiveRadiance += flesh * life * (0.10 + 0.34*uGlow*(1.0-smoothstep(0.0,0.7,vLeaf.y)));`
+          totalEmissiveRadiance += flesh * life * (0.045 + 0.30*uGlow*(1.0-smoothstep(0.0,0.7,vLeaf.y)));`
         );
     };
     const petals = new THREE.Mesh(petalGeometry(), mat);
@@ -200,12 +217,12 @@ export class Lotus {
     this.group.add(this.stem, this.cup);
   }
 
-  /** `bloom` runs 0..4: one unit for each ring, outermost first. */
-  update(f: Frame, bloom: number, alive: number, glow: number) {
+  /** `bloom` runs 0..4: one unit for each ring, outermost first. `part`: the inner rings make way for something. */
+  update(f: Frame, bloom: number, alive: number, glow: number, part = 0) {
     RINGS.forEach((r, i) => {
       const b = ramp(bloom, i * 0.86, i * 0.86 + 1.42);
       const v = r.bud.map((a, k) => lerp(a, r.open[k], b));
-      this.u.ringA.value[i].set((v[0] * Math.PI) / 180, v[1], v[2], v[3]);
+      this.u.ringA.value[i].set(((v[0] + part * [0, 3, 10, 22][i]) * Math.PI) / 180, v[1], v[2], v[3]);
       this.u.ringB.value[i].set(v[4], v[5], v[6], v[7]);
       this.u.ringC.value[i] = b;
     });
@@ -278,6 +295,13 @@ export class Phone {
     pill.scale.z = 0.02;
     pill.position.set(0, h / 2 - 0.047, 0.0471);
     this.group.add(this.screen, glass, pill);
+  }
+  /** Show only what is higher than y. */
+  above(y: number) {
+    const p = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -y)];
+    this.group.traverse((o) => {
+      if (o instanceof THREE.Mesh) (o.material as THREE.Material).clippingPlanes = p;
+    });
   }
   setScreen(t: THREE.Texture) {
     this.screen.material.map = t;
