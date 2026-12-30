@@ -10,6 +10,7 @@ import { Lotus, Phone } from "./lotus";
 import { palette } from "./materials";
 import { Ash, Trident, SCALE, drumSound } from "./trident";
 import { clamp, follow, lerp, ramp, smooth, type Frame } from "./util";
+import { TOUR } from "../tour";
 import { Milk, Wheel, type Book, type Fonts } from "./wheel";
 
 /*
@@ -30,6 +31,7 @@ export type StageEvents = {
   onSutra?: (n: number) => void;
   onWorld?: (w: World) => void;
   onBeat?: (i: number) => void;
+  onTour?: (i: number) => void;
 };
 
 /** What the camera frames at each beat, and where on the screen it sits. */
@@ -93,6 +95,11 @@ export class Stage {
   private lily?: Lotus;
   private phone?: Phone;
   private phone2?: Phone;
+  /** Which page of the app the phone shows, how far through that section the reader is, and how near the camera has come. */
+  private tour = 0;
+  private tourAt = 0;
+  private near5 = 0;
+  private night = 0;
   private wheel?: Wheel;
   private milk?: Milk;
   private trident?: Trident;
@@ -100,6 +107,9 @@ export class Stage {
   private hearth?: Lamps;
   private hearthOn = false;
   private dim = false;
+  private settled = false;
+  private lit = false;
+  private picked = -1;
   private drift: Drift;
   private ash: Ash;
   private beats: { el: HTMLElement; a: number; b: number }[] = [];
@@ -215,6 +225,7 @@ export class Stage {
       w.setScript(s);
       w.add(s, leaf);
       this.scenes.red.add(w.group);
+      document.documentElement.toggleAttribute("data-gold", true);
       this.ev.onReady?.();
 
       await document.fonts.ready;
@@ -274,6 +285,9 @@ export class Stage {
       try {
         await this.renderer.compileAsync(this.hearth.scene, this.hearth.camera);
       } catch {}
+      // the other pages of the app come last of all
+      this.settled = true;
+      await this.loadScreens();
     } catch (e) {
       console.error(e);
       if (!this.word) this.ev.onFail?.();
@@ -303,7 +317,7 @@ export class Stage {
 
   private async loadScreens() {
     const l = this.locale;
-    for (const k of ["reader", "today"]) {
+    for (const k of ["reader", "today", ...(this.settled ? (["night", "characters"] as const) : [])]) {
       const key = `${k}-${l}`;
       if (!this.screens.has(key))
         try {
@@ -315,8 +329,19 @@ export class Stage {
   private applyScreens() {
     const a = this.screens.get(`reader-${this.locale}`);
     const b = this.screens.get(`today-${this.locale}`);
-    if (a) this.phone?.setScreen(a);
+    if (a) this.phone?.setPages(TOUR.map((k) => this.screens.get(`${k}-${this.locale}`)));
     if (b) this.phone2?.setScreen(b);
+  }
+
+  /** A page of the app was asked for by name: go to the part of the scroll where it is shown. */
+  turnTo(n: number) {
+    const b = this.beats[5];
+    if (!b) return;
+    if (b.b - b.a < innerHeight * 0.8) {
+      this.tour = this.picked = n;
+      this.ev.onTour?.(n);
+    } else scrollTo({ top: lerp(b.a, b.b, (n + 0.5) / TOUR.length) - innerHeight / 2, behavior: this.still ? "auto" : "smooth" });
+    this.wake();
   }
 
   async setLocale(l: Locale, text: StageText) {
@@ -520,15 +545,29 @@ export class Stage {
     let x = lerp(fa.z.x, fb.z.x, k);
     let y = lerp(fa.z.y, fb.z.y, k);
 
-    // out of the red world: through the phone's own page
+    // the phone, first on its flower, then near enough to read
+    let hv5 = fa.hv;
+    let y5 = fa.z.y;
+    if (i === 5) {
+      const q = this.near5;
+      const close = this.mobile ? Math.max(0.985 / f.aspect, 2.09) : Math.max(1.5 / 0.84, 0.95 / (0.44 * f.aspect));
+      hv5 = Math.exp(lerp(Math.log(fa.hv), Math.log(close), q));
+      y5 = lerp(fa.z.y, this.mobile ? 0.088 + 0.73 / close : 0.53, q);
+      if (T === 5) {
+        hv = hv5;
+        y = y5;
+        el = lerp(a.el, 0.02, q);
+      }
+    }
+    // out of the red world: through the phone's own page, where it is empty
     if (T > 5 && T < 5.5) {
       const p = ramp(T, 5.06, 5.46);
-      hv = Math.exp(lerp(Math.log(fa.hv), Math.log(0.5), p));
-      this.v.set(0, LOTUS_Y + lerp(0.98, 1.22, p), lerp(0, 0.2, p));
+      hv = Math.exp(lerp(Math.log(hv5), Math.log(0.5), p));
+      this.v.set(0, LOTUS_Y + lerp(0.98, 0.66, p), lerp(0, 0.2, p));
       az = 0;
-      el = lerp(a.el, 0, p);
+      el = lerp(lerp(a.el, 0.02, this.near5), 0, p);
       x = lerp(fa.z.x, 0.5, p);
-      y = lerp(fa.z.y, 0.5, p);
+      y = lerp(y5, 0.5, p);
     } else if (T >= 5.5 && T < 6) {
       const p = ramp(T, 5.5, 6);
       hv = fb.hv * lerp(1.35, 1, p);
@@ -588,6 +627,22 @@ export class Stage {
     } else this.T += (this.want - this.T) * follow(ms, 130);
     if (Math.abs(this.want - this.T) < 0.0004) this.T = this.want;
     const T = this.T;
+    // the phone's own section: which page, and how near
+    const five = this.beats[5];
+    if (five) {
+      const span = five.b - five.a;
+      const long = span > innerHeight * 0.8;
+      this.tourAt = long ? clamp((this.scrollY + innerHeight / 2 - five.a) / span) : this.want >= 5 ? 1 : 0;
+      const n = long ? Math.min(TOUR.length - 1, Math.floor(this.tourAt * TOUR.length)) : Math.max(0, this.picked);
+      if (n !== this.tour) {
+        this.tour = n;
+        this.ev.onTour?.(n);
+      }
+      const near = this.want < 4.98 ? 0 : long && !this.still ? ramp(this.tourAt, 0.015, 0.16) : 1;
+      this.near5 = this.still || Math.abs(this.want - 5) > 1.5 ? near : this.near5 + (near - this.near5) * follow(ms, 170);
+      const dark = TOUR[this.tour] === "night" && T > 4.7 && T < 5.3 ? 1 : 0;
+      this.night += (dark - this.night) * (this.still ? 1 : follow(ms, 300));
+    }
     const v = (this.scrollY - this.lastY) / this.H / Math.max(dt, 0.004);
     this.lastY = this.scrollY;
     this.sv += (clamp(v, -8, 8) - this.sv) * follow(ms, 90);
@@ -648,7 +703,9 @@ export class Stage {
         g.position.set(0, LOTUS_Y + lerp(-0.42, 0.98, u), 0);
         g.scale.setScalar(lerp(0.5, 1, u));
         const idle = this.still ? 0 : 1 - push;
-        g.rotation.set((-0.05 + f.py * 0.1 * idle) * (1 - push), (-0.26 + (1 - u) * 2.4 + f.px * 0.24 * idle) * (1 - push), 0.012 * Math.sin(f.time * 0.7) * idle);
+        this.phone.turnTo(this.tour, f.dt * 1000, this.still);
+        const q = this.near5; // near, it turns its face to the reader and sways less
+        g.rotation.set((lerp(-0.05, -0.015, q) + f.py * lerp(0.1, 0.05, q) * idle) * (1 - push), (lerp(-0.26, -0.13, q) + this.phone.kick * 0.09 + (1 - u) * 2.4 + f.px * lerp(0.24, 0.12, q) * idle) * (1 - push), 0.012 * Math.sin(f.time * 0.7) * idle * (1 - 0.6 * q));
       }
     } else if (world === "white") {
       const lie = ramp(T, 6.28, 6.86);
@@ -730,7 +787,7 @@ export class Stage {
     b.u.uDrawn.value = world === "red" ? this.entered : ramp(T, 12.75, 13.7);
     b.u.uPx.value = 1 / (this.H * this.dpr);
     b.u.uNiches.value = this.hearthOn ? this.hearth!.count : 0;
-    const dusk = this.hearth ? this.hearth.dusk * (1 - ramp(T, 14.55, 15)) : 0;
+    const dusk = world === "red" ? this.night * 1.35 : this.hearth ? this.hearth.dusk * (1 - ramp(T, 14.55, 15)) : 0;
     b.u.uDusk.value = dusk;
     if (dusk > 0.5 !== this.dim) document.documentElement.toggleAttribute("data-dusk", (this.dim = dusk > 0.5));
     if (this.hearthOn)
@@ -760,6 +817,7 @@ export class Stage {
     r.setRenderTarget(null);
     r.clear();
     r.render(b.scene, b.cam);
+    if (!this.lit) document.documentElement.toggleAttribute("data-lit", (this.lit = true)); // the page may stop standing in for the wall
     r.clearDepth();
     r.render(this.scenes[world], this.camera);
     if (this.hearthOn && ramp(T, 13.2, 13.7) > 0) {
@@ -819,7 +877,7 @@ export class Stage {
       this.mist.style.opacity = at === 7 || at === 8 || at === 14 ? "0" : shown.toFixed(3);
       // it begins just above the first line, however long the text is in this language
       const first = front?.firstElementChild;
-      if (first) this.mist.style.setProperty("--at", `${Math.round(clamp(first.getBoundingClientRect().top, vh * 0.05, vh * 0.6))}px`);
+      if (first) this.mist.style.setProperty("--at", `${Math.round(clamp(first.getBoundingClientRect().top, vh * 0.05, vh * (at === 5 ? 0.84 : 0.6)))}px`);
     }
     const tone: World = T < 5.42 ? "red" : T < 9.3 ? "white" : T < 13.45 ? "black" : "red";
     if (tone !== this.world) {

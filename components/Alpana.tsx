@@ -20,8 +20,8 @@ function ring(r: number) {
   for (let i = 0; i <= 90; i++) d += `${i ? "L" : "M"}${at(r + wob(i % 90) * 0.7, (i / 90) * TAU)}`;
   return d + "Z";
 }
-const RINGS = [ring(150), petals(16, 156, 232), petals(16, 156, 210, TAU / 32), ring(262), petals(32, 268, 330), ring(352), petals(48, 360, 428), ring(442), petals(64, 448, 500)];
-const DOTS = [[32, 246, 3.4], [64, 341, 2.7]] as const;
+export const RINGS = [ring(150), petals(16, 156, 232), petals(16, 156, 210, TAU / 32), ring(262), petals(32, 268, 330), ring(352), petals(48, 360, 428), ring(442), petals(64, 448, 500)];
+export const DOTS = [[32, 246, 3.4], [64, 341, 2.7]] as const;
 
 export default function Alpana({ className = "" }: { className?: string }) {
   return (

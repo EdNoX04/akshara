@@ -1,16 +1,17 @@
 "use client";
 
-import Link from "next/link";
+import L from "@/components/L";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import Footer from "@/components/Footer";
 import { useLocale } from "@/components/LangProvider";
 import { PAGES } from "@/lib/pages";
+import { bare } from "@/lib/paths";
 
 export function LegalTabs() {
   const { locale } = useLocale();
   const t = PAGES[locale].legal;
-  const path = usePathname();
+  const path = bare(usePathname());
   const tabs = [["/legal", t.tabs.home], ["/privacy", t.tabs.privacy], ["/terms", t.tabs.terms], ["/licences", t.tabs.licences]];
   // on a phone the row scrolls: bring the open tab into it
   const row = useRef<HTMLElement>(null);
@@ -20,7 +21,7 @@ export function LegalTabs() {
   }, [path, locale]);
   return (
     <nav className="tabs" ref={row} aria-label={t.title}>
-      {tabs.map(([href, name]) => <Link key={href} href={href} aria-current={path === href ? "page" : undefined}>{name}</Link>)}
+      {tabs.map(([href, name]) => <L key={href} href={href} aria-current={path === href ? "page" : undefined}>{name}</L>)}
     </nav>
   );
 }

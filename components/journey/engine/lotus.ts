@@ -262,6 +262,12 @@ export class Phone {
   group = new THREE.Group();
   private screen: THREE.Mesh<THREE.ShapeGeometry, THREE.MeshBasicMaterial>;
   private shine: THREE.MeshStandardMaterial;
+  private turn = { uOver: { value: null as THREE.Texture | null }, uTurn: { value: 0 } };
+  private pages: (THREE.Texture | undefined)[] = [];
+  private page = 0;
+  private to = 0;
+  /** A nudge from the page that has just turned, for whoever moves the phone. */
+  kick = 0;
   constructor(m: Model, mats: Record<string, THREE.Material>) {
     for (const k in m) this.group.add(new THREE.Mesh(m[k].geometry, mats[m[k].mat]));
     const w = 0.679;
@@ -285,7 +291,23 @@ export class Phone {
       uv[i * 2 + 1] = p.getY(i) / h + 0.5;
     }
     g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
-    this.screen = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: "#fbf3e3", toneMapped: false }));
+    const face = new THREE.MeshBasicMaterial({ color: "#fbf3e3", toneMapped: false });
+    // a page of the app slides in over the last one, as it does on an iPhone
+    face.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, this.turn);
+      sh.fragmentShader = sh.fragmentShader
+        .replace("#include <common>", "#include <common>\nuniform sampler2D uOver; uniform float uTurn;")
+        .replace("#include <map_fragment>", `#ifdef USE_MAP
+          vec4 page = texture2D(map, vec2(min(1.0, vMapUv.x + 0.28*uTurn), vMapUv.y));
+          if (uTurn > 0.0) {
+            float e = 1.0 - uTurn, d = e - vMapUv.x;
+            page.rgb *= 1.0 - uTurn*(0.12 + 0.30*exp(-max(d, 0.0)*16.0));
+            if (d < 0.0) page = texture2D(uOver, vec2(-d, vMapUv.y));
+          }
+          diffuseColor *= page;
+        #endif`);
+    };
+    this.screen = new THREE.Mesh(g, face);
     this.screen.position.z = 0.0466;
     this.shine = new THREE.MeshStandardMaterial({ color: "#000", metalness: 0, roughness: 0.3, transparent: true, opacity: 0.1, blending: THREE.AdditiveBlending, depthWrite: false });
     const glass = new THREE.Mesh(g, this.shine);
@@ -303,9 +325,55 @@ export class Phone {
       if (o instanceof THREE.Mesh) (o.material as THREE.Material).clippingPlanes = p;
     });
   }
+  /** All the pages it can show; those not loaded yet are left out. */
+  setPages(p: (THREE.Texture | undefined)[]) {
+    this.pages = p;
+    this.turn.uTurn.value = 0;
+    const now = p[this.to] ?? p[0];
+    if (now) this.setScreen(now);
+    this.page = p[this.to] ? this.to : 0;
+  }
+  /** Go to a page. True while one is turning. */
+  turnTo(n: number, ms: number, still = false) {
+    this.to = n;
+    this.kick *= Math.exp(-ms / 260);
+    const u = this.turn.uTurn;
+    const next = this.pages[n];
+    if (u.value === 0 && n !== this.page && next) {
+      if (still) {
+        this.page = n;
+        this.setScreen(next);
+        return false;
+      }
+      // forward: the new one comes in over this one; back: this one slides off the older one
+      const on = this.pages[this.page]!;
+      this.back = n < this.page;
+      this.page = n;
+      this.p = 0;
+      u.value = this.back ? 1 : 1e-4;
+      this.turn.uOver.value = this.back ? on : next;
+      this.setScreen(this.back ? next : on);
+      this.kick = this.back ? 1 : -1;
+    }
+    if (u.value > 0) {
+      this.p = Math.min(1, this.p + ms / 620);
+      const e = 1 - (1 - this.p) ** 3.4;
+      u.value = Math.max(1e-4, this.back ? 1 - e : e);
+      if (this.p >= 1) {
+        u.value = 0;
+        this.setScreen(this.pages[this.page]!);
+      }
+      return true;
+    }
+    return false;
+  }
+  private back = false;
+  private p = 0;
   setScreen(t: THREE.Texture) {
+    if (this.screen.material.map === t) return;
+    const first = !this.screen.material.map;
     this.screen.material.map = t;
     this.screen.material.color.set("#ffffff");
-    this.screen.material.needsUpdate = true;
+    if (first) this.screen.material.needsUpdate = true;
   }
 }

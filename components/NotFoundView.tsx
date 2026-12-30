@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import L from "@/components/L";
 import { SA_LANG } from "@/lib/copy";
 import { useLocale, useT } from "./LangProvider";
 
@@ -12,7 +12,7 @@ export default function NotFoundView() {
       <p className="nf-word" lang={SA_LANG[locale]} aria-hidden>{t.word}</p>
       <h1>{t.title}</h1>
       <p className="lead">{t.body}</p>
-      <Link className="btn" href="/">{t.back}</Link>
+      <L className="btn" href="/">{t.back}</L>
     </main>
   );
 }

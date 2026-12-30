@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import L from "@/components/L";
 import { useEffect, useRef, useState } from "react";
 import Alpana from "@/components/Alpana";
 import Footer from "@/components/Footer";
@@ -183,7 +183,7 @@ export default function StoryView() {
           <h2>{t.end.h2}</h2>
           <p className="lead">{t.end.body}</p>
           <Notify />
-          <p><Link href="/texts">{PAGES[locale].more.texts}</Link></p>
+          <p><L href="/texts">{PAGES[locale].more.texts}</L></p>
         </section>
       </main>
       <Footer />

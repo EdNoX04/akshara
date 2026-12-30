@@ -174,11 +174,12 @@ export type Copy = {
   hero: { h1: [string, string]; sub: string; cta: string; when: string; hint: string };
   colours: { say: string; ref: string; note: string };
   verse: { ref: string; original: string; say: string; meaning: string; note: string; noteLead: string };
-  phone: { h2: string; body: string; alt: string };
+  phone: { h2: string; group: string; tour: { name: string; line: string; alt: string }[] };
   whole: { h2: string; body: string; ref: string };
   wheel: { h2: string; how: string; prev: string; next: string; of: string };
   list: { h2: string; lead: string; begin: string; adding: string; addingBody: string; cta: string };
   feel: { h2: string; lead: string; group: string; ref: string };
+  card: { ask: string; title: string; send: string; save: string; copy: string; copied: string; close: string; alt: string };
   quiet: { h2: string; body: string; three: [string, string, string] };
   drum: { h2: string; body: string; ref: string; strike: string; again: string; count: string; done: string };
   source: { h2: string; body: string[]; report: string; subject: string };
@@ -224,9 +225,14 @@ const en: Copy = {
     noteLead: "Our own note, written with the help of AI, for someone meeting this verse for the first time.",
   },
   phone: {
-    h2: "Every verse in the app opens like that.",
-    body: "The original, how to say it, what it means, and a note. Read one with your morning tea, or read all eighteen chapters. It remembers where you stopped.",
-    alt: "The Akshara app on an iPhone, open at Bhagavad Gītā 2.47",
+    h2: "Look inside the app.",
+    group: "Pages of the app",
+    tour: [
+      { name: "Read", line: "Every verse opens the way you have just seen: the original, how to say it, what it means, and a note. It remembers where you stopped.", alt: "The Akshara app on an iPhone, open at Bhagavad Gītā 2.47" },
+      { name: "At night", line: "The page goes dark with the room, and the verse stays easy to read.", alt: "The same page in its night colours, at Bhagavad Gītā 2.20" },
+      { name: "Each morning", line: "One verse to begin the day with. Or say how you are, and get one for that.", alt: "The Today page, with a greeting and the verse of the day" },
+      { name: "Who is who", line: "The gods, the sages and their families on one tree. Tap a name to open its branch.", alt: "The Characters page, a tree under Brahmā, Viṣṇu and Śiva" },
+    ],
   },
   whole: {
     h2: "Whole texts, first verse to last.",
@@ -243,6 +249,7 @@ const en: Copy = {
     cta: "Email me at launch",
   },
   feel: { h2: "Or start from how you feel.", lead: "Pick one. Each opens a verse from the Gītā that has something to say about it.", group: "How do you feel?", ref: "Bhagavad Gītā" },
+  card: { ask: "Send this verse to someone", title: "A verse to send", send: "Send the picture", save: "Save the picture", copy: "Copy the words", copied: "Copied", close: "Close", alt: "The verse and its meaning, written on a red ochre wall" },
   quiet: {
     h2: "Nothing else on the page.",
     body: "Open it, read, close it. Your place is kept on your phone and goes nowhere else.",
@@ -352,9 +359,14 @@ const hi: Copy = {
     noteLead: "हमारी अपनी टिप्पणी, AI की सहायता से लिखी हुई, उसके लिए जो यह श्लोक पहली बार पढ़ रहा है।",
   },
   phone: {
-    h2: "ऐप में हर श्लोक ऐसे ही खुलता है।",
-    body: "मूल श्लोक, उसका अर्थ, और एक टिप्पणी। सुबह की चाय के साथ एक पढ़िए, या पूरे अठारह अध्याय। आप जहाँ रुके थे, वह जगह इसे याद रहती है।",
-    alt: "iPhone पर अक्षर ऐप, भगवद्गीता 2.47 खुला हुआ",
+    h2: "ऐप के भीतर देखिए।",
+    group: "ऐप के पृष्ठ",
+    tour: [
+      { name: "पढ़िए", line: "हर श्लोक वैसे ही खुलता है जैसे आपने अभी देखा: मूल, उसका अर्थ, और एक टिप्पणी। आप जहाँ रुके थे, वह जगह इसे याद रहती है।", alt: "iPhone पर अक्षर ऐप, भगवद्गीता 2.47 खुला हुआ" },
+      { name: "रात में", line: "कमरे के साथ पृष्ठ भी गहरा हो जाता है, और श्लोक आराम से पढ़ा जाता है।", alt: "वही पृष्ठ रात के रंगों में, भगवद्गीता 2.20" },
+      { name: "हर सुबह", line: "दिन आरम्भ करने के लिए एक श्लोक। या बताइए कि मन कैसा है, और उसके लिए एक पाइए।", alt: "आज का पृष्ठ, अभिवादन और आज का श्लोक" },
+      { name: "पात्र", line: "देवता, ऋषि और उनके परिवार, एक ही वृक्ष पर। किसी नाम को छूइए, उसकी शाखा खुल जाएगी।", alt: "पात्र का पृष्ठ, ब्रह्मा, विष्णु और शिव के नीचे एक वृक्ष" },
+    ],
   },
   whole: {
     h2: "पूरे ग्रन्थ, पहले श्लोक से अन्तिम तक।",
@@ -371,6 +383,7 @@ const hi: Copy = {
     cta: "आते ही मुझे बताइए",
   },
   feel: { h2: "या अपने मन से आरम्भ कीजिए।", lead: "एक चुनिए। हर भाव के लिए गीता का एक श्लोक खुलता है।", group: "आपका मन कैसा है?", ref: "भगवद्गीता" },
+  card: { ask: "यह श्लोक किसी को भेजिए", title: "भेजने के लिए एक श्लोक", send: "चित्र भेजिए", save: "चित्र सहेजिए", copy: "शब्द कॉपी कीजिए", copied: "कॉपी हो गया", close: "बन्द कीजिए", alt: "गेरू की दीवार पर लिखा श्लोक और उसका अर्थ" },
   quiet: {
     h2: "पृष्ठ पर और कुछ नहीं।",
     body: "खोलिए, पढ़िए, बन्द कीजिए। आप कहाँ तक पहुँचे, यह आपके फ़ोन में ही रहता है।",
@@ -480,9 +493,14 @@ const ta: Copy = {
     noteLead: "எங்கள் குறிப்பு, AI உதவியுடன் எழுதியது; இந்தச் சுலோகத்தை முதன்முறை படிப்பவருக்காக.",
   },
   phone: {
-    h2: "செயலியில் ஒவ்வொரு சுலோகமும் இப்படித்தான் திறக்கிறது.",
-    body: "மூலம், அதன் பொருள், ஒரு குறிப்பு. காலைக் காப்பியோடு ஒன்றைப் படியுங்கள்; அல்லது பதினெட்டு அத்தியாயங்களையும். நீங்கள் நிறுத்திய இடம் நினைவில் இருக்கும்.",
-    alt: "iPhone-இல் அக்ஷரா செயலி, பகவத் கீதை 2.47 திறந்த நிலையில்",
+    h2: "செயலியின் உள்ளே பாருங்கள்.",
+    group: "செயலியின் பக்கங்கள்",
+    tour: [
+      { name: "படிக்க", line: "நீங்கள் இப்போது பார்த்தது போலவே ஒவ்வொரு சுலோகமும் திறக்கும்: மூலம், அதன் பொருள், ஒரு குறிப்பு. நீங்கள் நிறுத்திய இடம் நினைவில் இருக்கும்.", alt: "iPhone-இல் அக்ஷரா செயலி, பகவத் கீதை 2.47 திறந்த நிலையில்" },
+      { name: "இரவில்", line: "அறையோடு பக்கமும் இருளும்; சுலோகம் கண்ணுக்கு இதமாகத் தெரியும்.", alt: "அதே பக்கம் இரவு நிறங்களில், பகவத் கீதை 2.20" },
+      { name: "காலையில்", line: "நாளைத் தொடங்க ஒரு சுலோகம். அல்லது உங்கள் மனநிலையைச் சொல்லுங்கள்; அதற்கான ஒன்று கிடைக்கும்.", alt: "இன்று பக்கம், வணக்கமும் இன்றைய சுலோகமும்" },
+      { name: "யார் யார்", line: "தேவர்கள், முனிவர்கள், அவர்களின் குடும்பங்கள், ஒரே மரத்தில். ஒரு பெயரைத் தொட்டால் அதன் கிளை விரியும்.", alt: "பாத்திரங்கள் பக்கம், பிரம்மா, விஷ்ணு, சிவன் கீழ் ஒரு மரம்" },
+    ],
   },
   whole: {
     h2: "முழு நூல்கள், முதல் சுலோகம் முதல் கடைசி வரை.",
@@ -499,6 +517,7 @@ const ta: Copy = {
     cta: "வந்ததும் தெரிவியுங்கள்",
   },
   feel: { h2: "அல்லது உங்கள் மனநிலையிலிருந்து தொடங்குங்கள்.", lead: "ஒன்றைத் தேர்ந்தெடுங்கள். அதற்கேற்ற கீதைச் சுலோகம் திறக்கும்.", group: "உங்கள் மனநிலை என்ன?", ref: "பகவத் கீதை" },
+  card: { ask: "இந்தச் சுலோகத்தை ஒருவருக்கு அனுப்புங்கள்", title: "அனுப்ப ஒரு சுலோகம்", send: "படத்தை அனுப்புங்கள்", save: "படத்தைச் சேமியுங்கள்", copy: "சொற்களை நகலெடுங்கள்", copied: "நகலெடுக்கப்பட்டது", close: "மூடுங்கள்", alt: "காவிச் சுவரில் எழுதிய சுலோகமும் அதன் பொருளும்" },
   quiet: {
     h2: "பக்கத்தில் வேறெதுவும் இல்லை.",
     body: "திறங்கள், படியுங்கள், மூடுங்கள். நீங்கள் படித்த இடம் உங்கள் கைபேசியிலேயே இருக்கும்; வேறெங்கும் செல்லாது.",

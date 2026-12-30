@@ -13,8 +13,8 @@ export type Leaf = { map: Record<string, THREE.Texture>; size: [number, number] 
 
 const LAMPS = [0, 1, 2, 3, 4, 5, 6];
 const FILES = [...LAMPS.map((i) => `gold-${i}`), "gold-sky", "wall-0", "wall-1", "wall-2", "tint", "mask"];
-/** Width and height of each picture in the page's units, as word.py prints them. */
-const SIZE: Record<Script, [number, number]> = { dv: [2.7, 1.3224], ta: [2.7, 1.3224] };
+/** Every picture is this wide in the page's units; its own shape gives the height. */
+export const WIDE = 2.7;
 
 export async function loadLeaf(script: Script, fine: boolean): Promise<Leaf> {
   const loader = new THREE.TextureLoader();
@@ -28,7 +28,8 @@ export async function loadLeaf(script: Script, fine: boolean): Promise<Leaf> {
       map[f] = t;
     })
   );
-  return { map, size: SIZE[script] };
+  const { width, height } = map.mask.image as HTMLImageElement;
+  return { map, size: [WIDE, (WIDE * height) / width] };
 }
 
 const VERT = "varying vec2 at; uniform vec2 size; void main(){ at = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy*size, 0.0, 1.0); }";

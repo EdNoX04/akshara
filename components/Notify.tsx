@@ -2,14 +2,16 @@
 
 import { useState } from "react";
 import { SITE } from "@/lib/site";
-import { useT } from "./LangProvider";
+import { inLang } from "@/lib/paths";
+import { useLocale, useT } from "./LangProvider";
 
 /** For someone who is not ready to write: pass the page on instead. */
 function Share() {
   const t = useT().notify;
+  const { locale } = useLocale();
   const [done, setDone] = useState(false);
   const share = async () => {
-    const url = `${location.origin}/`;
+    const url = `${location.origin}${inLang(locale, "/")}`;
     try {
       if (navigator.share) return await navigator.share({ title: document.title, url });
       await navigator.clipboard.writeText(url);

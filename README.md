@@ -48,6 +48,11 @@ leaf, a printed page, a phone, and the thread through the dates so far.
 three languages. `/privacy`, `/terms` and `/licences` hold the full texts, in
 English. The App Store listing points to `/privacy#app`, so that section has to stay.
 
+Every page is there three times: English at `/`, Hindi under `/hi`, Tamil under
+`/ta`, each with its own title, description and sharing picture. An address without
+a language follows the reader's saved choice, else their browser; one with a
+language is kept.
+
 The earlier courses, map, stories and Śruta pages were taken down in December
 2026; their old URLs redirect (see `next.config.mjs`). The course writing is still
 in `content/` and in git history.
@@ -60,15 +65,21 @@ in `content/` and in git history.
 - **three.js** for the live scene, loaded after the words are on the page
 - **Blender** for the models
 - Hand-written CSS: `app/globals.css` for the first page, `app/pages.css` for the menu, footer and inner pages
-- Fonts through `next/font`: Tiro Devanagari, Tiro Tamil and Anek
+- Fonts in `public/fonts`: Tiro Devanagari, Tiro Tamil and Anek, cut down to the words the site shows. After changing Hindi, Tamil or Sanskrit wording run `node art/letters/make.mjs`
 
 ```
-app/                            layout, the pages, 404, share image
+app/(en), app/hi, app/ta         the pages in each language; the Hindi and Tamil ones borrow the English files
+components/Shell.tsx             the page around every page, and the script that runs before the first paint
+lib/meta.ts, lib/paths.ts        titles, descriptions and addresses in three languages
+lib/word.json                    the outline of the golden word, shown until the 3D arrives (art/glyphs/outline.mjs)
+public/share/                    the picture a shared link shows, one a language, with the launch date drawn in
 components/
   Header, Footer, SkipLink      the footer also holds the text-size control
   LangProvider.tsx              English / हिन्दी / தமிழ், remembered; follows the browser at first
   Notify.tsx                    launch-day sign-up (a ready-written email until an endpoint is set)
   journey/Journey.tsx           every section of the page
+  journey/SendVerse.tsx, card.ts  a verse as a picture to send, drawn in the browser
+  journey/tour.ts               the pages the phone turns through
   journey/sutras.ts             the fourteen Māheśvara sūtras
   journey/engine/index.ts       the director: scroll to story time, camera, the three worlds
   journey/engine/*.ts           one file per thing: word, lotus, wheel, trident, garland, light, backdrop

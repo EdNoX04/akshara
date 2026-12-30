@@ -2,7 +2,7 @@
 
 /**
  * The site is fully static and loads nothing but its own assets (fonts are
- * self-hosted by next/font at build time), so the policy can be tight.
+ * in public/fonts, cut down by art/letters/make.mjs), so the policy can be tight.
  * 'unsafe-inline' is required for Next's inline styles and the pre-paint
  * language script.
  *
@@ -36,8 +36,14 @@ const securityHeaders = [
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  /* one root layout per language, so the page for a wrong address stands on its own */
+  experimental: { globalNotFound: true },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // their names change when they do, so a reader never fetches them twice
+      { source: "/fonts/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+    ];
   },
   /* Old links land somewhere useful rather than on a 404; temporary, since the
      courses may come back. */

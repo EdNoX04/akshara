@@ -5,10 +5,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BOOKS_12, SA_LANG, SHELF_IDS, SHELVES, type Locale } from "@/lib/copy";
 import { FEELINGS, GITA_2_47, PRASHNA_2_6, SHVET_4_5, inScript, type Verse } from "@/lib/verses";
 import { useLocale, useT } from "@/components/LangProvider";
-import Link from "next/link";
+import L from "@/components/L";
 import Notify from "@/components/Notify";
 import { PAGES, fill } from "@/lib/pages";
 import type { Stage as StageT, StageText } from "./engine";
+import SendVerse from "./SendVerse";
+import { TOUR } from "./tour";
+import WORD from "@/lib/word.json";
 import { SUTRAS } from "./sutras";
 
 type World = "red" | "white" | "black";
@@ -32,6 +35,7 @@ export default function Journey({ verses }: { verses: Record<string, number> }) 
   const [feeling, setFeeling] = useState(0);
   const [sutra, setSutra] = useState(0);
   const [beat, setBeat] = useState(0);
+  const [tour, setTour] = useState(0);
 
   /* The page works without any of this: the 3D arrives after the words. */
   useEffect(() => {
@@ -46,15 +50,18 @@ export default function Journey({ verses }: { verses: Record<string, number> }) 
         e.style.pointerEvents = "";
       });
     };
+    const flat = new URLSearchParams(location.search).has("flat");
     (async () => {
+      // the boot script in Shell.tsx has done this already if this is the first page
+      if (window.WebGL2RenderingContext && "DecompressionStream" in window && !flat) root.classList.add("has3d");
       const probe = document.createElement("canvas").getContext("webgl2");
-      if (!probe || typeof DecompressionStream === "undefined" || new URLSearchParams(location.search).has("flat")) return;
+      if (!probe || !("DecompressionStream" in window) || flat) return fail();
       probe.getExtension("WEBGL_lose_context")?.loseContext();
-      const { Stage } = await import("./engine");
+      const engine = await import("./engine").catch(() => null);
       if (dead || !canvas.current) return;
+      if (!engine) return fail();
       try {
-        root.classList.add("has3d");
-        made = new Stage(canvas.current, localeNow.current, stageText(localeNow.current), {
+        made = new engine.Stage(canvas.current, localeNow.current, stageText(localeNow.current), {
           onReady: () => setHas3d(true),
           onFail: () => {
             made?.dispose();
@@ -63,6 +70,7 @@ export default function Journey({ verses }: { verses: Record<string, number> }) 
           },
           onBook: setBook,
           onSutra: setSutra,
+          onTour: setTour,
           onBeat: setBeat,
           onWorld: (w: World) => root.setAttribute("data-world", w),
         });
@@ -78,7 +86,7 @@ export default function Journey({ verses }: { verses: Record<string, number> }) 
       made?.dispose();
       stage.current = null;
       root.classList.remove("has3d");
-      root.removeAttribute("data-world");
+      for (const a of ["data-world", "data-lit", "data-gold"]) root.removeAttribute(a);
     };
   }, []);
 
@@ -134,6 +142,7 @@ export default function Journey({ verses }: { verses: Record<string, number> }) 
 
   const b = BOOKS_12[book] ?? BOOKS_12[0];
   const f = FEELINGS[feeling];
+  const word = WORD[locale === "ta" ? "ta" : "dv"];
   const sa = SA_LANG[locale];
   const shelves = SHELVES[locale];
   const lines = useCallback((s: string) => s.split("\n").map((x, i) => <span key={i} className="ln">{x}</span>), []);
@@ -168,7 +177,8 @@ export default function Journey({ verses }: { verses: Record<string, number> }) 
       <main id="main" className="journey" onFocus={(e) => e.target.matches(":focus-visible") && stage.current?.reveal(e.target)}>
         {/* ------------------------------------------------ red */}
         <section className="beat red title" data-beat>
-          <p className="flat-word" lang={sa} aria-hidden>{t.word}</p>
+          {/* the word in plain clay, just where the golden one will stand */}
+          <svg className="flat-word" viewBox={`0 0 ${word.w * 1000} ${word.h * 1000}`} style={{ "--w": word.w } as React.CSSProperties} aria-hidden focusable="false"><path d={word.d} /></svg>
           <div className="text" data-fade>
             <h1>{t.hero.h1[0]}<br />{t.hero.h1[1]}</h1>
             <div className="hero-side">
@@ -220,12 +230,21 @@ export default function Journey({ verses }: { verses: Record<string, number> }) 
           </div>
         </section>
 
-        <section className="beat red" data-beat>
-          <div className="text" data-fade>
-            <h2>{t.phone.h2}</h2>
-            <p>{t.phone.body}</p>
+        <section className="beat red hold tour" data-beat data-hold>
+          <div className="pin">
+            <div className="text" data-fade>
+              <h2>{t.phone.h2}</h2>
+              <div className="chips" role="group" aria-label={t.phone.group}>
+                {t.phone.tour.map((x, i) => (
+                  <button key={x.name} type="button" aria-pressed={tour === i} onClick={() => (stage.current && has3d ? stage.current.turnTo(i) : setTour(i))}>{x.name}</button>
+                ))}
+              </div>
+              <div className="lines" aria-live="polite">
+                {t.phone.tour.map((x, i) => <p key={x.name} aria-hidden={tour !== i} className={tour === i ? "on" : ""}>{x.line}</p>)}
+              </div>
+            </div>
+            <img className="flat-phone" src={`/app/${TOUR[tour]}-${locale}.webp`} alt={t.phone.tour[tour].alt} width={860} height={1869} loading="lazy" />
           </div>
-          <img className="flat-phone" src={`/app/reader-${locale}.webp`} alt={t.phone.alt} width={860} height={1869} loading="lazy" />
         </section>
 
         {/* ------------------------------------------------ white */}
@@ -307,7 +326,7 @@ export default function Journey({ verses }: { verses: Record<string, number> }) 
               <h3>{t.list.adding}</h3>
               <div>
                 <p>{t.list.addingBody}</p>
-                <p><Link className="go" href="/texts#list">{fill(PAGES[locale].doors.texts)}</Link></p>
+                <p><L className="go" href="/texts#list">{fill(PAGES[locale].doors.texts)}</L></p>
               </div>
             </div>
           </div>
@@ -337,6 +356,7 @@ export default function Journey({ verses }: { verses: Record<string, number> }) 
               <p className="tr">{f.verse[locale]}</p>
               <p className="why">{starred(f.why[locale])}</p>
               <cite>{t.feel.ref} {f.ref}</cite>
+              <SendVerse verse={f.verse} cite={`${t.feel.ref} ${f.ref}`} name={f.id} locale={locale} t={t.card} />
             </div>
           </div>
         </section>
@@ -380,7 +400,7 @@ export default function Journey({ verses }: { verses: Record<string, number> }) 
             <h2>{t.source.h2}</h2>
             {t.source.body.map((p) => <p key={p}>{p}</p>)}
             <p><a href={`mailto:${SITE.contactEmail}?subject=${encodeURIComponent(t.source.subject)}`}>{t.source.report}</a></p>
-            <p><Link className="go" href="/texts">{PAGES[locale].more.texts}</Link></p>
+            <p><L className="go" href="/texts">{PAGES[locale].more.texts}</L></p>
           </div>
         </section>
 
@@ -408,7 +428,7 @@ export default function Journey({ verses }: { verses: Record<string, number> }) 
                 </li>
               ))}
             </ol>
-            <p><Link className="go" href="/story">{PAGES[locale].more.story}</Link></p>
+            <p><L className="go" href="/story">{PAGES[locale].more.story}</L></p>
           </div>
         </section>
 

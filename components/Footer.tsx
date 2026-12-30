@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import L from "@/components/L";
 import { useCallback, useEffect, useState } from "react";
 import { SITE } from "@/lib/site";
 import { PAGES, fill } from "@/lib/pages";
@@ -32,15 +32,15 @@ export default function Footer() {
     <footer className="foot">
       <Alpana className="foot-art" />
       <nav className="foot-doors" aria-label={p.nav.pages}>
-        <Link href="/texts"><b>{p.nav.texts}</b><span>{fill(p.doors.texts)}</span></Link>
-        <Link href="/story"><b>{p.nav.story}</b><span>{p.doors.story}</span></Link>
-        <Link href="/legal"><b>{p.nav.legal}</b><span>{p.doors.legal}</span></Link>
+        <L href="/texts"><b>{p.nav.texts}</b><span>{fill(p.doors.texts)}</span></L>
+        <L href="/story"><b>{p.nav.story}</b><span>{p.doors.story}</span></L>
+        <L href="/legal"><b>{p.nav.legal}</b><span>{p.doors.legal}</span></L>
       </nav>
       <div className="foot-row">
         <nav aria-label={p.nav.legal}>
-          <Link href="/privacy">{p.legal.tabs.privacy} {eng}</Link>
-          <Link href="/terms">{p.legal.tabs.terms} {eng}</Link>
-          <Link href="/licences">{p.legal.tabs.licences} {eng}</Link>
+          <L href="/privacy">{p.legal.tabs.privacy} {eng}</L>
+          <L href="/terms">{p.legal.tabs.terms} {eng}</L>
+          <L href="/licences">{p.legal.tabs.licences} {eng}</L>
           <a href={`mailto:${SITE.contactEmail}`}>{t.footer.contact}</a>
         </nav>
         <div className="sizes" role="group" aria-label={t.size.label}>

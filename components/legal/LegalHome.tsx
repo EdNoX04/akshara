@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import L from "@/components/L";
 import Footer from "@/components/Footer";
 import { useLocale } from "@/components/LangProvider";
 import { PAGES } from "@/lib/pages";
@@ -19,9 +19,9 @@ export default function LegalHome() {
         <div className="briefs">
           {(["privacy", "terms", "licences"] as const).map((k) => (
             <section key={k}>
-              <h2><Link href={`/${k}`}>{t.tabs[k]}</Link></h2>
+              <h2><L href={`/${k}`}>{t.tabs[k]}</L></h2>
               <ul>{t[k].map((s) => <li key={s}>{s}</li>)}</ul>
-              <Link className="more" href={`/${k}`} aria-label={`${t.read}: ${t.tabs[k]}`}>{t.read} {t.english}</Link>
+              <L className="more" href={`/${k}`} aria-label={`${t.read}: ${t.tabs[k]}`}>{t.read} {t.english}</L>
             </section>
           ))}
         </div>
